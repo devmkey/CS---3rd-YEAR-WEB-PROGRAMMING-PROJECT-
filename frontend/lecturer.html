@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecturer Dashboard | Attendance Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <div class="brand">Attendance Management System</div>
+    <div class="user-info">
+      <span id="lecturerName">Lecturer</span>
+      <button type="button" id="logoutBtn" class="small secondary">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Lecturer Dashboard</h1>
+    <p class="page-hint">Select your course, section, class type and date to record attendance.</p>
+
+    <div class="card narrow-card">
+      <h2>Start Attendance</h2>
+      <form id="startForm" novalidate>
+        <div class="field">
+          <label for="courseSelect">Course</label>
+          <select id="courseSelect">
+            <option value="">Loading...</option>
+          </select>
+          <small class="field-error" id="courseError"></small>
+        </div>
+
+        <div class="field">
+          <label for="sectionSelect">Section</label>
+          <select id="sectionSelect">
+            <option value="">Select section</option>
+            <option value="Section 1">Section 1</option>
+            <option value="Section 2">Section 2</option>
+          </select>
+          <small class="field-error" id="sectionError"></small>
+        </div>
+
+        <div class="field">
+          <label for="classTypeSelect">Class Type</label>
+          <select id="classTypeSelect">
+            <option value="">Select class type</option>
+            <option value="Lecture">Lecture</option>
+            <option value="Laboratory">Laboratory</option>
+          </select>
+          <small class="field-error" id="classTypeError"></small>
+        </div>
+
+        <div class="field">
+          <label for="dateInput">Date</label>
+          <input id="dateInput" type="date" />
+          <small class="field-error" id="dateError"></small>
+        </div>
+
+        <button type="submit">Continue</button>
+      </form>
+    </div>
+
+    <div class="card records-card">
+      <div class="card-header">
+        <h2>My Attendance Records</h2>
+        <span class="badge" id="recordCount">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Course</th><th>Section</th>
+              <th>Class Type</th><th>Present</th><th>Absent</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTable">
+            <tr><td colspan="8" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/lecturer.js"></script>
+</body>
+</html>

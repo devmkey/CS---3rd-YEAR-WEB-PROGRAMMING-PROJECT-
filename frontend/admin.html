@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Attendance Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="app-page">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5z" />
+            <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <strong>ARU SAMS</strong>
+          <span>Attendance System</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Admin sections">
+        <button type="button" class="side-link active" data-tab="students">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Students</span>
+        </button>
+
+        <button type="button" class="side-link" data-tab="lecturers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <polyline points="16 11 18 13 22 9" />
+          </svg>
+          <span>Lecturers</span>
+        </button>
+
+        <button type="button" class="side-link" data-tab="courses">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Courses</span>
+        </button>
+
+        <button type="button" class="side-link" data-tab="records">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M8 11h8M8 15h8" />
+          </svg>
+          <span>Records</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-user" id="adminName">Admin</span>
+        <button type="button" id="logoutBtn" class="signout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="sidebar-main">
+      <div class="container">
+        <h1>Admin Dashboard</h1>
+        <p class="page-hint">Manage students, courses and lecturers, and assign courses to lecturers.</p>
+
+        <!-- ==================== Students ==================== -->
+        <section class="panel" id="panel-students">
+          <div class="panel-grid">
+            <div class="card">
+              <h2 id="studentFormTitle">Add Student</h2>
+              <form id="studentForm" novalidate>
+                <input type="hidden" id="studentEditId" />
+                <div class="field">
+                  <label for="studentId">Student ID</label>
+                  <input id="studentId" type="text" maxlength="20" placeholder="e.g. RU001" />
+                  <small class="field-error" id="studentIdError"></small>
+                </div>
+                <div class="field">
+                  <label for="studentName">Full Name</label>
+                  <input id="studentName" type="text" maxlength="100" placeholder="Student full name" />
+                  <small class="field-error" id="studentNameError"></small>
+                </div>
+                <div class="field">
+                  <label for="studentSection">Section</label>
+                  <select id="studentSection">
+                    <option value="">Select section</option>
+                    <option value="Section 1">Section 1</option>
+                    <option value="Section 2">Section 2</option>
+                  </select>
+                  <small class="field-error" id="studentSectionError"></small>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="studentSubmitBtn">Add Student</button>
+                  <button type="button" id="studentCancelBtn" class="secondary" hidden>Cancel</button>
+                </div>
+                <p class="form-message" id="studentMessage" role="alert"></p>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Students</h2>
+                <span class="badge" id="studentCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Student ID</th><th>Full Name</th><th>Section</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="studentsTable">
+                    <tr><td colspan="5" class="empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== Courses ==================== -->
+        <section class="panel" id="panel-courses" hidden>
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Add Course</h2>
+              <form id="courseForm" novalidate>
+                <div class="field">
+                  <label for="courseCode">Course Code</label>
+                  <input id="courseCode" type="text" maxlength="20" placeholder="e.g. CS101" />
+                  <small class="field-error" id="courseCodeError"></small>
+                </div>
+                <div class="field">
+                  <label for="courseName">Course Name</label>
+                  <input id="courseName" type="text" maxlength="100" placeholder="e.g. Introduction to Programming" />
+                  <small class="field-error" id="courseNameError"></small>
+                </div>
+                <button type="submit">Add Course</button>
+                <p class="form-message" id="courseMessage" role="alert"></p>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Courses</h2>
+                <span class="badge" id="courseCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Code</th><th>Course Name</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="coursesTable">
+                    <tr><td colspan="4" class="empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== Lecturers ==================== -->
+        <section class="panel" id="panel-lecturers" hidden>
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Add Lecturer</h2>
+              <form id="lecturerForm" novalidate>
+                <div class="field">
+                  <label for="lecturerUsername">Username</label>
+                  <input id="lecturerUsername" type="text" maxlength="50" autocomplete="off" placeholder="e.g. tesfaye" />
+                  <small class="field-error" id="lecturerUsernameError"></small>
+                </div>
+                <div class="field">
+                  <label for="lecturerFullName">Full Name</label>
+                  <input id="lecturerFullName" type="text" maxlength="100" placeholder="Lecturer full name" />
+                  <small class="field-error" id="lecturerFullNameError"></small>
+                </div>
+                <div class="field">
+                  <label for="lecturerPassword">Password</label>
+                  <input id="lecturerPassword" type="password" maxlength="100" autocomplete="new-password" placeholder="At least 6 characters" />
+                  <small class="field-error" id="lecturerPasswordError"></small>
+                </div>
+                <button type="submit">Add Lecturer</button>
+                <p class="form-message" id="lecturerMessage" role="alert"></p>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Lecturers</h2>
+                <span class="badge" id="lecturerCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Full Name</th><th>Username</th><th>Courses</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="lecturersTable">
+                    <tr><td colspan="5" class="empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card span-2">
+              <h2>Assign Course to Lecturer</h2>
+              <form id="assignForm" class="assign-form" novalidate>
+                <div class="field">
+                  <label for="assignLecturer">Lecturer</label>
+                  <select id="assignLecturer"></select>
+                </div>
+                <div class="field">
+                  <label for="assignCourse">Course</label>
+                  <select id="assignCourse"></select>
+                </div>
+                <button type="submit">Assign</button>
+              </form>
+              <p class="form-message" id="assignMessage" role="alert"></p>
+
+              <h3>Current Assignments</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>Lecturer</th><th>Course</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="assignmentsTable">
+                    <tr><td colspan="4" class="empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== Records ==================== -->
+        <section class="panel" id="panel-records" hidden>
+          <div class="card">
+            <div class="card-header">
+              <h2>Saved Attendance Records</h2>
+              <span class="badge" id="recordCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Date</th><th>Course</th><th>Section</th>
+                    <th>Class Type</th><th>Lecturer</th><th>Present</th><th>Absent</th><th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTable">
+                  <tr><td colspan="9" class="empty">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

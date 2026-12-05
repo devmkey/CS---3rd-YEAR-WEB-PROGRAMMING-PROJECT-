@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Attendance Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <h1>Attendance Management System</h1>
+    <p class="subtitle">Arsi University &middot; Computer Science Department</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          maxlength="50"
+          placeholder="Enter your username"
+        />
+        <small class="field-error" id="usernameError"></small>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          maxlength="100"
+          placeholder="Enter your password"
+        />
+        <small class="field-error" id="passwordError"></small>
+      </div>
+
+      <button type="submit" id="loginBtn">Log in</button>
+      <p class="form-message" id="formMessage" role="alert"></p>
+    </form>
+
+    <!-- Success redirects to the dashboard for the user's role. -->
+  </main>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
