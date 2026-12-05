@@ -5,11 +5,14 @@
 
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const ExcelJS = require('exceljs');
 const { pool } = require('./database');
 
 const router = express.Router();
 
 const SECTIONS = ['Section 1', 'Section 2'];
+const DEPARTMENTS = ['IS', 'IT', 'CS'];
+const CLASS_TYPES = ['Lecture', 'Laboratory'];
 
 function clean(value) {
   return String(value === undefined || value === null ? '' : value).trim();
@@ -32,7 +35,7 @@ function fail(res, status, message) {
 router.get('/students', async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT id, student_id, full_name, section
+      `SELECT id, student_id, full_name, section, department
        FROM students
        ORDER BY section, student_id`
     );
@@ -48,12 +51,13 @@ router.post('/students', async (req, res) => {
   const studentId = clean(req.body.student_id).toUpperCase();
   const fullName = clean(req.body.full_name);
   const section = clean(req.body.section);
+  const department = clean(req.body.department).toUpperCase();
 
-  if (!studentId || !fullName || !section) {
-    return fail(res, 400, 'Student ID, full name and section are required.');
+  if (!studentId || !fullName || !section || !department) {
+    return fail(res, 400, 'Student ID, full name, section and department are required.');
   }
-  if (!/^[A-Z0-9-]{2,20}$/.test(studentId)) {
-    return fail(res, 400, 'Student ID must be 2-20 letters, numbers or dashes.');
+  if (!/^[A-Z0-9\/-]{2,20}$/.test(studentId)) {
+    return fail(res, 400, 'Student ID must be 2-20 letters, numbers, slashes or dashes.');
   }
   if (fullName.length > 100) {
     return fail(res, 400, 'Full name must be 100 characters or less.');
@@ -61,16 +65,19 @@ router.post('/students', async (req, res) => {
   if (!SECTIONS.includes(section)) {
     return fail(res, 400, 'Section must be "Section 1" or "Section 2".');
   }
+  if (!DEPARTMENTS.includes(department)) {
+    return fail(res, 400, 'Department must be IS, IT or CS.');
+  }
 
   try {
     const [result] = await pool.query(
-      'INSERT INTO students (student_id, full_name, section) VALUES (?, ?, ?)',
-      [studentId, fullName, section]
+      'INSERT INTO students (student_id, full_name, section, department) VALUES (?, ?, ?, ?)',
+      [studentId, fullName, section, department]
     );
 
     return res.status(201).json({
       ok: true,
-      student: { id: result.insertId, student_id: studentId, full_name: fullName, section }
+      student: { id: result.insertId, student_id: studentId, full_name: fullName, section, department }
     });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
@@ -90,15 +97,19 @@ router.put('/students/:id', async (req, res) => {
 
   const fullName = clean(req.body.full_name);
   const section = clean(req.body.section);
+  const department = clean(req.body.department).toUpperCase();
 
-  if (!fullName || !section) {
-    return fail(res, 400, 'Full name and section are required.');
+  if (!fullName || !section || !department) {
+    return fail(res, 400, 'Full name, section and department are required.');
   }
   if (fullName.length > 100) {
     return fail(res, 400, 'Full name must be 100 characters or less.');
   }
   if (!SECTIONS.includes(section)) {
     return fail(res, 400, 'Section must be "Section 1" or "Section 2".');
+  }
+  if (!DEPARTMENTS.includes(department)) {
+    return fail(res, 400, 'Department must be IS, IT or CS.');
   }
 
   try {
@@ -108,11 +119,11 @@ router.put('/students/:id', async (req, res) => {
     }
 
     await pool.query(
-      'UPDATE students SET full_name = ?, section = ? WHERE id = ?',
-      [fullName, section, id]
+      'UPDATE students SET full_name = ?, section = ?, department = ? WHERE id = ?',
+      [fullName, section, department, id]
     );
 
-    return res.json({ ok: true, student: { id, full_name: fullName, section } });
+    return res.json({ ok: true, student: { id, full_name: fullName, section, department } });
   } catch (err) {
     console.error('Update student error:', err);
     return fail(res, 500, 'Could not update student.');
@@ -378,12 +389,110 @@ router.delete('/assignments/:id', async (req, res) => {
 // Attendance records (read-only)
 // ============================================================
 
+// GET /api/admin/attendance/export?course_id=&section=&class_type=&date=&lecturer_id=
+// Downloads one saved class session as an Excel (.xlsx) file.
+router.get('/attendance/export', async (req, res) => {
+  const courseId = positiveId(req.query.course_id);
+  const lecturerId = positiveId(req.query.lecturer_id);
+  const section = String(req.query.section || '').trim();
+  const classType = String(req.query.class_type || '').trim();
+  const date = String(req.query.date || '').trim();
+
+  if (
+    !courseId || !lecturerId ||
+    !SECTIONS.includes(section) ||
+    !CLASS_TYPES.includes(classType) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date)
+  ) {
+    return fail(res, 400, 'Invalid export parameters.');
+  }
+
+  try {
+    const [rows] = await pool.query(
+      `SELECT s.student_id, s.full_name, s.department, a.status
+       FROM attendance a
+       JOIN students s ON s.id = a.student_id
+       WHERE a.course_id = ? AND a.section = ? AND a.class_type = ?
+         AND a.date = ? AND a.lecturer_id = ?
+       ORDER BY s.student_id`,
+      [courseId, section, classType, date, lecturerId]
+    );
+
+    if (rows.length === 0) {
+      return fail(res, 404, 'No saved attendance found for this class.');
+    }
+
+    const [courseRows] = await pool.query(
+      'SELECT course_code, course_name FROM courses WHERE id = ?',
+      [courseId]
+    );
+    const course = courseRows[0];
+
+    const [lecturerRows] = await pool.query(
+      'SELECT full_name FROM users WHERE id = ?',
+      [lecturerId]
+    );
+    const lecturerName = lecturerRows.length ? lecturerRows[0].full_name : '';
+
+    const present = rows.filter((row) => row.status === 'Present').length;
+    const absent = rows.length - present;
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Attendance');
+
+    sheet.columns = [
+      { key: 'no', width: 8 },
+      { key: 'studentId', width: 20 },
+      { key: 'name', width: 32 },
+      { key: 'department', width: 14 },
+      { key: 'status', width: 12 }
+    ];
+
+    sheet.addRow(['Attendance Record']);
+    sheet.addRow(['Course', `${course.course_code} - ${course.course_name}`]);
+    sheet.addRow(['Section', section]);
+    sheet.addRow(['Class type', classType]);
+    sheet.addRow(['Date', date]);
+    sheet.addRow(['Lecturer', lecturerName]);
+    sheet.addRow(['Present', present, 'Absent', absent, 'Total', rows.length]);
+    sheet.addRow([]);
+
+    const headerRow = sheet.addRow(['#', 'Student ID', 'Full Name', 'Department', 'Status']);
+    headerRow.font = { bold: true };
+
+    rows.forEach((row, index) => {
+      sheet.addRow([index + 1, row.student_id, row.full_name, row.department, row.status]);
+    });
+
+    sheet.getRow(1).font = { bold: true, size: 14 };
+
+    const safeCode = course.course_code.replace(/[^A-Za-z0-9_-]/g, '_');
+    const filename = `attendance_${safeCode}_${date}_${classType}.xlsx`;
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+
+    await workbook.xlsx.write(res);
+    return res.end();
+  } catch (err) {
+    console.error('Export attendance error:', err);
+    if (!res.headersSent) {
+      return fail(res, 500, 'Could not export attendance.');
+    }
+    return res.end();
+  }
+});
+
 // GET /api/admin/attendance
 // One row per saved class session, with present/absent counts.
 router.get('/attendance', async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT a.section, DATE_FORMAT(a.date, '%Y-%m-%d') AS date, a.class_type,
+      `SELECT a.course_id, a.lecturer_id, a.section,
+              DATE_FORMAT(a.date, '%Y-%m-%d') AS date, a.class_type,
               c.course_code, c.course_name,
               u.full_name AS lecturer_name,
               COUNT(CASE WHEN a.status = 'Present' THEN 1 END) AS present_count,

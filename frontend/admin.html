@@ -104,6 +104,16 @@
                   </select>
                   <small class="field-error" id="studentSectionError"></small>
                 </div>
+                <div class="field">
+                  <label for="studentDepartment">Department</label>
+                  <select id="studentDepartment">
+                    <option value="">Select department</option>
+                    <option value="IS">IS</option>
+                    <option value="IT">IT</option>
+                    <option value="CS">CS</option>
+                  </select>
+                  <small class="field-error" id="studentDepartmentError"></small>
+                </div>
                 <div class="form-actions">
                   <button type="submit" id="studentSubmitBtn">Add Student</button>
                   <button type="button" id="studentCancelBtn" class="secondary" hidden>Cancel</button>
@@ -120,10 +130,10 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>#</th><th>Student ID</th><th>Full Name</th><th>Section</th><th>Actions</th></tr>
+                    <tr><th>#</th><th>Student ID</th><th>Full Name</th><th>Section</th><th>Department</th><th>Actions</th></tr>
                   </thead>
                   <tbody id="studentsTable">
-                    <tr><td colspan="5" class="empty">Loading...</td></tr>
+                    <tr><td colspan="6" class="empty">Loading...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -256,11 +266,11 @@
                 <thead>
                   <tr>
                     <th>#</th><th>Date</th><th>Course</th><th>Section</th>
-                    <th>Class Type</th><th>Lecturer</th><th>Present</th><th>Absent</th><th>Total</th>
+                    <th>Class Type</th><th>Lecturer</th><th>Present</th><th>Absent</th><th>Total</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="recordsTable">
-                  <tr><td colspan="9" class="empty">Loading...</td></tr>
+                  <tr><td colspan="10" class="empty">Loading...</td></tr>
                 </tbody>
               </table>
             </div>

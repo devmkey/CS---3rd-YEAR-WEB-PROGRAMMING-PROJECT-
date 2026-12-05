@@ -58,7 +58,7 @@ router.get('/students', async (req, res) => {
 
   try {
     const [rows] = await pool.query(
-      `SELECT id, student_id, full_name, section
+      `SELECT id, student_id, full_name, section, department
        FROM students
        WHERE section = ?
        ORDER BY student_id`,

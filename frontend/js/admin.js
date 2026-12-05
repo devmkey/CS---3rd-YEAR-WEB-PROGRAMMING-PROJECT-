@@ -86,7 +86,7 @@ $('logoutBtn').addEventListener('click', async () => {
 async function loadStudents() {
   const res = await api('GET', '/api/admin/students');
   if (!res.ok) {
-    $('studentsTable').innerHTML = '<tr><td colspan="5" class="empty">Could not load students.</td></tr>';
+    $('studentsTable').innerHTML = '<tr><td colspan="6" class="empty">Could not load students.</td></tr>';
     return;
   }
 
@@ -94,7 +94,7 @@ async function loadStudents() {
   $('studentCount').textContent = students.length;
 
   if (students.length === 0) {
-    $('studentsTable').innerHTML = '<tr><td colspan="5" class="empty">No students yet. Add one on the left.</td></tr>';
+    $('studentsTable').innerHTML = '<tr><td colspan="6" class="empty">No students yet. Add one on the left.</td></tr>';
     return;
   }
 
@@ -104,6 +104,7 @@ async function loadStudents() {
       <td>${escapeHtml(s.student_id)}</td>
       <td>${escapeHtml(s.full_name)}</td>
       <td>${escapeHtml(s.section)}</td>
+      <td>${escapeHtml(s.department)}</td>
       <td class="actions">
         <button type="button" class="small secondary" data-action="edit" data-id="${s.id}">Edit</button>
         <button type="button" class="small danger" data-action="delete" data-id="${s.id}">Delete</button>
@@ -120,6 +121,7 @@ function startEditStudent(id) {
   $('studentId').readOnly = true;
   $('studentName').value = student.full_name;
   $('studentSection').value = student.section;
+  $('studentDepartment').value = student.department;
   $('studentFormTitle').textContent = 'Edit Student';
   $('studentSubmitBtn').textContent = 'Save Changes';
   $('studentCancelBtn').hidden = false;
@@ -127,6 +129,7 @@ function startEditStudent(id) {
   setFieldError('studentIdError', '');
   setFieldError('studentNameError', '');
   setFieldError('studentSectionError', '');
+  setFieldError('studentDepartmentError', '');
   showMessage($('studentMessage'), '', '');
 }
 
@@ -140,6 +143,7 @@ function resetStudentForm() {
   setFieldError('studentIdError', '');
   setFieldError('studentNameError', '');
   setFieldError('studentSectionError', '');
+  setFieldError('studentDepartmentError', '');
 }
 
 $('studentCancelBtn').addEventListener('click', () => {
@@ -155,10 +159,12 @@ $('studentForm').addEventListener('submit', async (event) => {
   const studentId = $('studentId').value.trim().toUpperCase();
   const fullName = $('studentName').value.trim();
   const section = $('studentSection').value;
+  const department = $('studentDepartment').value;
 
   setFieldError('studentIdError', '');
   setFieldError('studentNameError', '');
   setFieldError('studentSectionError', '');
+  setFieldError('studentDepartmentError', '');
   showMessage($('studentMessage'), '', '');
 
   let valid = true;
@@ -166,8 +172,8 @@ $('studentForm').addEventListener('submit', async (event) => {
     if (!studentId) {
       setFieldError('studentIdError', 'Student ID is required.');
       valid = false;
-    } else if (!/^[A-Z0-9-]{2,20}$/.test(studentId)) {
-      setFieldError('studentIdError', 'Use 2-20 letters, numbers or dashes.');
+    } else if (!/^[A-Z0-9\/-]{2,20}$/.test(studentId)) {
+      setFieldError('studentIdError', 'Use 2-20 letters, numbers, slashes or dashes.');
       valid = false;
     }
   }
@@ -179,11 +185,15 @@ $('studentForm').addEventListener('submit', async (event) => {
     setFieldError('studentSectionError', 'Choose a section.');
     valid = false;
   }
+  if (!department) {
+    setFieldError('studentDepartmentError', 'Choose a department.');
+    valid = false;
+  }
   if (!valid) return;
 
   const res = isEdit
-    ? await api('PUT', '/api/admin/students/' + editId, { full_name: fullName, section })
-    : await api('POST', '/api/admin/students', { student_id: studentId, full_name: fullName, section });
+    ? await api('PUT', '/api/admin/students/' + editId, { full_name: fullName, section, department })
+    : await api('POST', '/api/admin/students', { student_id: studentId, full_name: fullName, section, department });
 
   if (!res.ok) {
     showMessage($('studentMessage'), res.data.message || 'Could not save student.', 'error');
@@ -502,7 +512,7 @@ function formatDate(value) {
 async function loadRecords() {
   const res = await api('GET', '/api/admin/attendance');
   if (!res.ok) {
-    $('recordsTable').innerHTML = '<tr><td colspan="9" class="empty">Could not load records.</td></tr>';
+    $('recordsTable').innerHTML = '<tr><td colspan="10" class="empty">Could not load records.</td></tr>';
     return;
   }
 
@@ -510,7 +520,7 @@ async function loadRecords() {
   $('recordCount').textContent = records.length;
 
   if (records.length === 0) {
-    $('recordsTable').innerHTML = '<tr><td colspan="9" class="empty">No attendance saved yet.</td></tr>';
+    $('recordsTable').innerHTML = '<tr><td colspan="10" class="empty">No attendance saved yet.</td></tr>';
     return;
   }
 
@@ -525,5 +535,27 @@ async function loadRecords() {
       <td>${r.present_count}</td>
       <td>${r.absent_count}</td>
       <td>${r.total_students}</td>
+      <td class="actions">
+        <button type="button" class="small secondary" data-action="export"
+                data-course="${r.course_id}" data-lecturer="${r.lecturer_id}"
+                data-section="${escapeHtml(r.section)}" data-type="${escapeHtml(r.class_type)}"
+                data-date="${escapeHtml(r.date)}">Export</button>
+      </td>
     </tr>`).join('');
 }
+
+$('recordsTable').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action="export"]');
+  if (!button) return;
+
+  const params = new URLSearchParams({
+    course_id: button.dataset.course,
+    section: button.dataset.section,
+    class_type: button.dataset.type,
+    date: button.dataset.date,
+    lecturer_id: button.dataset.lecturer
+  });
+
+  // Attachment response, so the page stays where it is.
+  window.location.href = '/api/admin/attendance/export?' + params.toString();
+});

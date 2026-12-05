@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS students (
   student_id VARCHAR(20)  NOT NULL UNIQUE,      -- e.g. RU001
   full_name  VARCHAR(100) NOT NULL,
   section    ENUM('Section 1', 'Section 2') NOT NULL,
+  department ENUM('IS', 'IT', 'CS') NOT NULL,   -- Information Systems, IT, Computer Science
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

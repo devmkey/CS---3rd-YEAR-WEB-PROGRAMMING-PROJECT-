@@ -101,14 +101,14 @@ async function loadStudents() {
   const res = await api('GET', '/api/lecturer/students?section=' + encodeURIComponent(section));
 
   if (!res.ok) {
-    table.innerHTML = '<tr><td colspan="4" class="empty">Could not load students.</td></tr>';
+    table.innerHTML = '<tr><td colspan="5" class="empty">Could not load students.</td></tr>';
     return;
   }
 
   const loaded = res.data.students;
 
   if (loaded.length === 0) {
-    table.innerHTML = '<tr><td colspan="4" class="empty">No students in this section yet.</td></tr>';
+    table.innerHTML = '<tr><td colspan="5" class="empty">No students in this section yet.</td></tr>';
     return;
   }
 
@@ -119,6 +119,7 @@ async function loadStudents() {
       <td>${index + 1}</td>
       <td>${escapeHtml(s.student_id)}</td>
       <td>${escapeHtml(s.full_name)}</td>
+      <td>${escapeHtml(s.department)}</td>
       <td>
         <div class="attendance-options">
           <label class="choice present">
