@@ -1,4 +1,4 @@
-# Attendance Management System
+# Student Attendance Management System
 
 A simple web application for recording student attendance, built for the
 Computer Science Department at Arsi University (Group 8 mini project).
