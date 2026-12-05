@@ -17,7 +17,7 @@ roles: **Administrator** and **Lecturer**.
 | express-session | Keeps users logged in |
 | bcrypt | Hashes passwords |
 
-No React, Next.js or MongoDB - only the stack above.
+
 
 ## Features
 
