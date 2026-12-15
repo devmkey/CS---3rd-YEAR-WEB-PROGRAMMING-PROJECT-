@@ -3,80 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lecturer Dashboard | Attendance Management System</title>
+  <title>Teacher Dashboard | Attendance Management System</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="app-page">
-  <header class="topbar">
-    <div class="brand">Attendance Management System</div>
-    <div class="user-info">
-      <span id="lecturerName">Lecturer</span>
-      <button type="button" id="logoutBtn" class="small secondary">Log out</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <h1>Lecturer Dashboard</h1>
-    <p class="page-hint">Select your course, section, class type and date to record attendance.</p>
-
-    <div class="card narrow-card">
-      <h2>Start Attendance</h2>
-      <form id="startForm" novalidate>
-        <div class="field">
-          <label for="courseSelect">Course</label>
-          <select id="courseSelect">
-            <option value="">Loading...</option>
-          </select>
-          <small class="field-error" id="courseError"></small>
-        </div>
-
-        <div class="field">
-          <label for="sectionSelect">Section</label>
-          <select id="sectionSelect">
-            <option value="">Select section</option>
-            <option value="Section 1">Section 1</option>
-            <option value="Section 2">Section 2</option>
-          </select>
-          <small class="field-error" id="sectionError"></small>
-        </div>
-
-        <div class="field">
-          <label for="classTypeSelect">Class Type</label>
-          <select id="classTypeSelect">
-            <option value="">Select class type</option>
-            <option value="Lecture">Lecture</option>
-            <option value="Laboratory">Laboratory</option>
-          </select>
-          <small class="field-error" id="classTypeError"></small>
-        </div>
-
-        <div class="field">
-          <label for="dateInput">Date</label>
-          <input id="dateInput" type="date" />
-          <small class="field-error" id="dateError"></small>
-        </div>
-
-        <button type="submit">Continue</button>
-      </form>
-    </div>
-
-    <div class="card records-card">
-      <div class="card-header">
-        <h2>My Attendance Records</h2>
-        <span class="badge" id="recordCount">0</span>
+<body class="bg-body-tertiary">
+  <nav class="navbar bg-white border-bottom">
+    <div class="container-fluid px-3 px-lg-4">
+      <span class="navbar-brand fw-bold text-primary mb-0">Attendance Management System</span>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small" id="lecturerName">Teacher</span>
+        <button type="button" id="logoutBtn" class="btn btn-sm btn-outline-secondary">Log out</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>Date</th><th>Course</th><th>Section</th>
-              <th>Class Type</th><th>Present</th><th>Absent</th><th>Total</th>
-            </tr>
-          </thead>
-          <tbody id="recordsTable">
-            <tr><td colspan="8" class="empty">Loading...</td></tr>
-          </tbody>
-        </table>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <h1 class="h3 mb-1">Teacher Dashboard</h1>
+    <p class="text-muted mb-4">Manage your classes: take or edit attendance, keep your timetable and download reports.</p>
+
+    <div class="row g-3">
+      <!-- ==================== Start attendance ==================== -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Start Attendance</h2>
+            <form id="startForm" novalidate>
+              <div class="mb-3">
+                <label for="courseSelect" class="form-label">Course</label>
+                <select id="courseSelect" class="form-select">
+                  <option value="">Loading...</option>
+                </select>
+                <small class="field-error" id="courseError"></small>
+              </div>
+
+              <div class="mb-3">
+                <label for="sectionSelect" class="form-label">Section</label>
+                <select id="sectionSelect" class="form-select">
+                  <option value="">Select section</option>
+                  <option value="Section 1">Section 1</option>
+                  <option value="Section 2">Section 2</option>
+                </select>
+                <small class="field-error" id="sectionError"></small>
+              </div>
+
+              <div class="mb-3">
+                <label for="classTypeSelect" class="form-label">Class Type</label>
+                <select id="classTypeSelect" class="form-select">
+                  <option value="">Select class type</option>
+                  <option value="Lecture">Lecture</option>
+                  <option value="Laboratory">Laboratory</option>
+                </select>
+                <small class="field-error" id="classTypeError"></small>
+              </div>
+
+              <div class="mb-3">
+                <label for="dateInput" class="form-label">Date</label>
+                <input id="dateInput" type="date" class="form-control" />
+                <small class="field-error" id="dateError"></small>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Continue</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== Schedule ==================== -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">My Weekly Schedule</h2>
+            <span class="badge text-bg-primary" id="scheduleCount">0</span>
+          </div>
+          <div class="card-body">
+            <form id="scheduleForm" class="row g-2 align-items-end mb-3" novalidate>
+              <div class="col-md-6">
+                <label for="scheduleCourse" class="form-label">Course</label>
+                <select id="scheduleCourse" class="form-select"></select>
+              </div>
+              <div class="col-md-3">
+                <label for="scheduleSection" class="form-label">Section</label>
+                <select id="scheduleSection" class="form-select">
+                  <option value="">Section</option>
+                  <option value="Section 1">Section 1</option>
+                  <option value="Section 2">Section 2</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="scheduleClassType" class="form-label">Type</label>
+                <select id="scheduleClassType" class="form-select">
+                  <option value="">Type</option>
+                  <option value="Lecture">Lecture</option>
+                  <option value="Laboratory">Laboratory</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="scheduleDay" class="form-label">Day</label>
+                <select id="scheduleDay" class="form-select">
+                  <option value="">Day</option>
+                  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                  <option>Thursday</option><option>Friday</option><option>Saturday</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label for="scheduleStart" class="form-label">Start</label>
+                <input id="scheduleStart" type="time" class="form-control" />
+              </div>
+              <div class="col-md-2">
+                <label for="scheduleEnd" class="form-label">End</label>
+                <input id="scheduleEnd" type="time" class="form-control" />
+              </div>
+              <div class="col-md-3">
+                <label for="scheduleRoom" class="form-label">Room</label>
+                <input id="scheduleRoom" type="text" class="form-control" maxlength="50" placeholder="e.g. Lab 2" />
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Add</button>
+              </div>
+            </form>
+            <p class="form-message text-start m-0 mb-2" id="scheduleMessage" role="alert"></p>
+
+            <div class="table-responsive table-scroll">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>#</th><th>Day</th><th>Time</th><th>Course</th><th>Section</th><th>Type</th><th>Room</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="schedulesTable">
+                  <tr><td colspan="8" class="text-center text-muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== My records ==================== -->
+    <div class="card shadow-sm mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0">My Attendance Records</h2>
+        <span class="badge text-bg-primary" id="recordCount">0</span>
+      </div>
+      <div class="card-body">
+        <p class="form-message text-start m-0 mb-2" id="recordsMessage" role="alert"></p>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Course</th><th>Section</th>
+                <th>Class Type</th><th>Present</th><th>Absent</th><th>Total</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTable">
+              <tr><td colspan="9" class="text-center text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="my-4" />
+
+        <h3 class="h6 mb-3">Download Full Attendance Sheet</h3>
+        <form id="sheetForm" class="row g-2 align-items-end" novalidate>
+          <div class="col-md-5">
+            <label for="sheetCourse" class="form-label">Course</label>
+            <select id="sheetCourse" class="form-select"></select>
+          </div>
+          <div class="col-md-4">
+            <label for="sheetSection" class="form-label">Section</label>
+            <select id="sheetSection" class="form-select">
+              <option value="">Select section</option>
+              <option value="Section 1">Section 1</option>
+              <option value="Section 2">Section 2</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-success w-100">Excel Export</button>
+          </div>
+        </form>
+        <p class="form-message text-start" id="sheetMessage" role="alert"></p>
+      </div>
+    </div>
+
+    <!-- ==================== Reports ==================== -->
+    <div class="card shadow-sm mt-4">
+      <div class="card-header">
+        <h2 class="h6 mb-0">Customized Attendance Report</h2>
+      </div>
+      <div class="card-body">
+        <form id="reportForm" class="row g-2 align-items-end" novalidate>
+          <div class="col-md-4">
+            <label for="reportCourse" class="form-label">Course</label>
+            <select id="reportCourse" class="form-select"><option value="">All my courses</option></select>
+          </div>
+          <div class="col-md-4">
+            <label for="reportSection" class="form-label">Section</label>
+            <select id="reportSection" class="form-select">
+              <option value="">All sections</option>
+              <option value="Section 1">Section 1</option>
+              <option value="Section 2">Section 2</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="reportClassType" class="form-label">Class type</label>
+            <select id="reportClassType" class="form-select">
+              <option value="">All</option>
+              <option value="Lecture">Lecture</option>
+              <option value="Laboratory">Laboratory</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="reportStatus" class="form-label">Status</label>
+            <select id="reportStatus" class="form-select">
+              <option value="">All</option>
+              <option value="Present">Present</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="reportFrom" class="form-label">From</label>
+            <input id="reportFrom" type="date" class="form-control" />
+          </div>
+          <div class="col-md-3">
+            <label for="reportTo" class="form-label">To</label>
+            <input id="reportTo" type="date" class="form-control" />
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Generate</button>
+            <button type="button" id="reportExportBtn" class="btn btn-outline-success flex-fill">Excel</button>
+          </div>
+        </form>
+
+        <p class="form-message text-start" id="reportMessage" role="alert"></p>
+        <div class="d-flex flex-wrap gap-2 my-3" id="reportTotals"></div>
+
+        <div class="table-responsive table-scroll">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#</th><th>Student ID</th><th>Name</th><th>Section</th><th>Department</th>
+                <th>Course</th><th>Present</th><th>Absent</th><th>Total</th><th>%</th>
+              </tr>
+            </thead>
+            <tbody id="reportTable">
+              <tr><td colspan="10" class="text-center text-muted">Choose filters and click Generate.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </main>

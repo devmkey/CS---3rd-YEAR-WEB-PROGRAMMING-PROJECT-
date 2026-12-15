@@ -1,6 +1,6 @@
 // lecturer.js
-// Lecturer dashboard: load assigned courses, validate the class selection,
-// then open the attendance page for that class.
+// Teacher dashboard: attendance entry, weekly schedule, saved records,
+// Excel exports and customized reports.
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,8 +12,22 @@ function todayISO() {
   return local.toISOString().slice(0, 10);
 }
 
+function formatDate(value) {
+  const [year, month, day] = String(value).split('-');
+  return `${day}/${month}/${year}`;
+}
+
+function formatTime(value) {
+  return String(value || '').slice(0, 5);
+}
+
 function setFieldError(id, text) {
   $(id).textContent = text || '';
+}
+
+function showMessage(element, text, type) {
+  element.textContent = text || '';
+  element.className = 'form-message text-start ' + (type || '');
 }
 
 function escapeHtml(value) {
@@ -37,6 +51,14 @@ async function api(method, url, body) {
   return { ok: response.ok && data.ok === true, status: response.status, data };
 }
 
+function fillSelect(select, placeholder, items, valueFn, labelFn) {
+  const current = select.value;
+  select.innerHTML =
+    `<option value="">${escapeHtml(placeholder)}</option>` +
+    items.map((item) => `<option value="${valueFn(item)}">${escapeHtml(labelFn(item))}</option>`).join('');
+  select.value = current;
+}
+
 // ---------- session guard ----------
 (async function init() {
   const res = await api('GET', '/api/me');
@@ -45,7 +67,7 @@ async function api(method, url, body) {
     return;
   }
   if (res.data.user.role !== 'lecturer') {
-    window.location.href = '/admin.html';
+    window.location.href = res.data.user.role === 'student' ? '/student.html' : '/admin.html';
     return;
   }
 
@@ -54,7 +76,8 @@ async function api(method, url, body) {
   $('dateInput').value = todayISO();
   $('dateInput').max = todayISO();
 
-  await Promise.all([loadCourses(), loadRecords()]);
+  await loadCourses();
+  await Promise.all([loadSchedules(), loadRecords()]);
 })();
 
 $('logoutBtn').addEventListener('click', async () => {
@@ -65,28 +88,30 @@ $('logoutBtn').addEventListener('click', async () => {
 // ---------- assigned courses ----------
 async function loadCourses() {
   const res = await api('GET', '/api/lecturer/courses');
-  const select = $('courseSelect');
-
   if (!res.ok) {
-    select.innerHTML = '<option value="">Could not load courses</option>';
+    $('courseSelect').innerHTML = '<option value="">Could not load courses</option>';
     return;
   }
 
   myCourses = res.data.courses;
 
   if (myCourses.length === 0) {
-    select.innerHTML = '<option value="">No courses assigned yet</option>';
-    return;
+    $('courseSelect').innerHTML = '<option value="">No courses assigned yet</option>';
+  } else {
+    $('courseSelect').innerHTML =
+      '<option value="">Select course</option>' +
+      myCourses
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.course_code)} - ${escapeHtml(c.course_name)}</option>`)
+        .join('');
   }
 
-  select.innerHTML =
-    '<option value="">Select course</option>' +
-    myCourses
-      .map((c) => `<option value="${c.id}">${escapeHtml(c.course_code)} - ${escapeHtml(c.course_name)}</option>`)
-      .join('');
+  const labelless = (c) => `${c.course_code} - ${c.course_name}`;
+  fillSelect($('scheduleCourse'), 'Select course', myCourses, (c) => c.id, labelless);
+  fillSelect($('sheetCourse'), 'Select course', myCourses, (c) => c.id, labelless);
+  fillSelect($('reportCourse'), 'All my courses', myCourses, (c) => c.id, labelless);
 }
 
-// ---------- selection ----------
+// ---------- start attendance ----------
 $('startForm').addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -134,16 +159,100 @@ $('startForm').addEventListener('submit', (event) => {
   window.location.href = '/attendance.html?' + params.toString();
 });
 
-// ---------- my saved records ----------
-function formatDate(value) {
-  const [year, month, day] = String(value).split('-');
-  return `${day}/${month}/${year}`;
+// ---------- schedule ----------
+async function loadSchedules() {
+  const res = await api('GET', '/api/lecturer/schedules');
+  if (!res.ok) {
+    $('schedulesTable').innerHTML = '<tr><td colspan="8" class="text-center text-muted">Could not load your schedule.</td></tr>';
+    return;
+  }
+
+  const schedules = res.data.schedules;
+  $('scheduleCount').textContent = schedules.length;
+
+  if (schedules.length === 0) {
+    $('schedulesTable').innerHTML = '<tr><td colspan="8" class="text-center text-muted">No classes in your timetable yet.</td></tr>';
+    return;
+  }
+
+  $('schedulesTable').innerHTML = schedules.map((s, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(s.day_of_week)}</td>
+      <td>${formatTime(s.start_time)} - ${formatTime(s.end_time)}</td>
+      <td>${escapeHtml(s.course_code)} - ${escapeHtml(s.course_name)}</td>
+      <td>${escapeHtml(s.section)}</td>
+      <td>${escapeHtml(s.class_type)}</td>
+      <td>${s.room ? escapeHtml(s.room) : '-'}</td>
+      <td class="actions">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-action="take"
+                data-course="${s.course_id}" data-section="${escapeHtml(s.section)}"
+                data-type="${escapeHtml(s.class_type)}">Take Attendance</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${s.id}">Delete</button>
+      </td>
+    </tr>`).join('');
 }
 
+$('scheduleForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  showMessage($('scheduleMessage'), '', '');
+
+  const body = {
+    course_id: Number($('scheduleCourse').value) || null,
+    section: $('scheduleSection').value,
+    class_type: $('scheduleClassType').value,
+    day_of_week: $('scheduleDay').value,
+    start_time: $('scheduleStart').value,
+    end_time: $('scheduleEnd').value,
+    room: $('scheduleRoom').value.trim()
+  };
+
+  if (!body.course_id || !body.section || !body.class_type || !body.day_of_week || !body.start_time || !body.end_time) {
+    showMessage($('scheduleMessage'), 'Fill in all the schedule fields.', 'error');
+    return;
+  }
+
+  const res = await api('POST', '/api/lecturer/schedules', body);
+  if (!res.ok) {
+    showMessage($('scheduleMessage'), res.data.message || 'Could not add the schedule.', 'error');
+    return;
+  }
+
+  showMessage($('scheduleMessage'), 'Schedule added.', 'success');
+  $('scheduleForm').reset();
+  await loadSchedules();
+});
+
+$('schedulesTable').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+
+  if (button.dataset.action === 'take') {
+    $('courseSelect').value = button.dataset.course;
+    $('sectionSelect').value = button.dataset.section;
+    $('classTypeSelect').value = button.dataset.type;
+    $('dateInput').value = todayISO();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (button.dataset.action === 'delete') {
+    if (!confirm('Delete this schedule entry?')) return;
+    const res = await api('DELETE', '/api/lecturer/schedules/' + button.dataset.id);
+    if (!res.ok) {
+      showMessage($('scheduleMessage'), res.data.message || 'Could not delete the schedule.', 'error');
+      return;
+    }
+    showMessage($('scheduleMessage'), 'Schedule deleted.', 'success');
+    await loadSchedules();
+  }
+});
+
+// ---------- my saved records ----------
 async function loadRecords() {
   const res = await api('GET', '/api/lecturer/attendance');
   if (!res.ok) {
-    $('recordsTable').innerHTML = '<tr><td colspan="8" class="empty">Could not load records.</td></tr>';
+    $('recordsTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">Could not load records.</td></tr>';
     return;
   }
 
@@ -151,7 +260,7 @@ async function loadRecords() {
   $('recordCount').textContent = records.length;
 
   if (records.length === 0) {
-    $('recordsTable').innerHTML = '<tr><td colspan="8" class="empty">Nothing saved yet.</td></tr>';
+    $('recordsTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">Nothing saved yet.</td></tr>';
     return;
   }
 
@@ -165,5 +274,121 @@ async function loadRecords() {
       <td>${r.present_count}</td>
       <td>${r.absent_count}</td>
       <td>${r.total_students}</td>
+      <td class="actions">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-action="edit"
+                data-course="${r.course_id}" data-section="${escapeHtml(r.section)}"
+                data-type="${escapeHtml(r.class_type)}" data-date="${escapeHtml(r.date)}">Edit</button>
+        <button type="button" class="btn btn-sm btn-outline-success" data-action="export"
+                data-course="${r.course_id}" data-section="${escapeHtml(r.section)}"
+                data-type="${escapeHtml(r.class_type)}" data-date="${escapeHtml(r.date)}">Export</button>
+      </td>
     </tr>`).join('');
 }
+
+$('recordsTable').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+
+  if (button.dataset.action === 'edit') {
+    const params = new URLSearchParams({
+      course_id: button.dataset.course,
+      section: button.dataset.section,
+      class_type: button.dataset.type,
+      date: button.dataset.date
+    });
+    window.location.href = '/attendance.html?' + params.toString();
+    return;
+  }
+
+  if (button.dataset.action === 'export') {
+    const params = new URLSearchParams({
+      course_id: button.dataset.course,
+      section: button.dataset.section,
+      class_type: button.dataset.type,
+      date: button.dataset.date
+    });
+    window.location.href = '/api/lecturer/attendance/export/session?' + params.toString();
+  }
+});
+
+// ---------- full sheet export ----------
+$('sheetForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  showMessage($('sheetMessage'), '', '');
+
+  const courseId = Number($('sheetCourse').value);
+  const section = $('sheetSection').value;
+
+  if (!courseId || !section) {
+    showMessage($('sheetMessage'), 'Choose a course and a section.', 'error');
+    return;
+  }
+
+  const params = new URLSearchParams({ course_id: courseId, section });
+  window.location.href = '/api/lecturer/attendance/export/sheet?' + params.toString();
+});
+
+// ---------- reports ----------
+function reportParams() {
+  const params = new URLSearchParams();
+  const fields = [
+    ['course_id', $('reportCourse').value],
+    ['section', $('reportSection').value],
+    ['class_type', $('reportClassType').value],
+    ['status', $('reportStatus').value],
+    ['date_from', $('reportFrom').value],
+    ['date_to', $('reportTo').value]
+  ];
+  fields.forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+  return params;
+}
+
+$('reportForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  showMessage($('reportMessage'), '', '');
+  $('reportTotals').innerHTML = '';
+  $('reportTable').innerHTML = '<tr><td colspan="10" class="text-center text-muted">Loading...</td></tr>';
+
+  const res = await api('GET', '/api/lecturer/reports?' + reportParams().toString());
+  if (!res.ok) {
+    showMessage($('reportMessage'), res.data.message || 'Could not build the report.', 'error');
+    $('reportTable').innerHTML = '<tr><td colspan="10" class="text-center text-muted">No report.</td></tr>';
+    return;
+  }
+
+  const { summary, totals, labels } = res.data;
+  $('reportTotals').innerHTML = `
+    <span class="badge text-bg-secondary">Entries: ${totals.total}</span>
+    <span class="badge text-bg-success">Present: ${totals.present}</span>
+    <span class="badge text-bg-danger">Absent: ${totals.absent}</span>
+    <span class="badge text-bg-primary">Attendance: ${totals.percentage}%</span>`;
+
+  if (labels.length) {
+    showMessage($('reportMessage'), labels.join('  |  '), '');
+  }
+
+  if (summary.length === 0) {
+    $('reportTable').innerHTML = '<tr><td colspan="10" class="text-center text-muted">No attendance matches these filters.</td></tr>';
+    return;
+  }
+
+  $('reportTable').innerHTML = summary.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(r.student_code)}</td>
+      <td>${escapeHtml(r.student_name)}</td>
+      <td>${escapeHtml(r.section)}</td>
+      <td>${escapeHtml(r.department)}</td>
+      <td>${escapeHtml(r.course_code)} - ${escapeHtml(r.course_name)}</td>
+      <td>${r.present_count}</td>
+      <td>${r.absent_count}</td>
+      <td>${r.total}</td>
+      <td class="${r.percentage < 75 ? 'text-danger fw-bold' : 'text-success'}">${r.percentage}%</td>
+    </tr>`).join('');
+});
+
+$('reportExportBtn').addEventListener('click', () => {
+  window.location.href = '/api/lecturer/reports/export?' + reportParams().toString();
+});

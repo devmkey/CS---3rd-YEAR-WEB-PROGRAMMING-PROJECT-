@@ -8,9 +8,10 @@ const express = require('express');
 const session = require('express-session');
 
 const { ensureDefaultAdmin } = require('./database');
-const { router: authRouter, requireRole } = require('./auth');
+const { router: authRouter, requireMinRole } = require('./auth');
 const adminRouter = require('./admin');
 const attendanceRouter = require('./attendance');
+const studentRouter = require('./student');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -37,10 +38,12 @@ app.use(
   })
 );
 
-// API routes.
+// API routes. The role hierarchy (admin > lecturer > student) decides
+// who may reach which area.
 app.use('/api', authRouter);
-app.use('/api/admin', requireRole('admin'), adminRouter);
-app.use('/api/lecturer', requireRole('lecturer'), attendanceRouter);
+app.use('/api/admin', requireMinRole('admin'), adminRouter);
+app.use('/api/lecturer', requireMinRole('lecturer'), attendanceRouter);
+app.use('/api/student', requireMinRole('student'), studentRouter);
 
 // Unknown API route.
 app.use('/api', (req, res) => {

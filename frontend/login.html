@@ -4,46 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login | Attendance Management System</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="auth-page">
-  <main class="auth-card">
-    <img src="img/logo.jpeg" alt="Arsi University logo" class="login-logo" />
-    <h1>Student Attendance Management System</h1>
-    <p class="subtitle">Arsi University &middot; Computer Science Department</p>
+<body class="bg-body-tertiary">
+  <main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="auth-card card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <img src="img/logo.jpeg" alt="Arsi University logo" class="login-logo" />
+        <h1 class="h3 text-center mb-1">Student Attendance Management System</h1>
+        <p class="text-center text-muted small mb-4">Arsi University &middot; Computer Science Department</p>
 
-    <form id="loginForm" novalidate>
-      <div class="field">
-        <label for="username">Username</label>
-        <input
-          id="username"
-          name="username"
-          type="text"
-          autocomplete="username"
-          maxlength="50"
-          placeholder="Enter your username"
-        />
-        <small class="field-error" id="usernameError"></small>
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              class="form-control"
+              autocomplete="username"
+              maxlength="50"
+              placeholder="Enter your username"
+            />
+            <small class="field-error" id="usernameError"></small>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              class="form-control"
+              autocomplete="current-password"
+              maxlength="100"
+              placeholder="Enter your password"
+            />
+            <small class="field-error" id="passwordError"></small>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn btn-primary w-100">Log in</button>
+          <p class="form-message" id="formMessage" role="alert"></p>
+        </form>
+
+        <p class="text-center small mb-0 mt-3">
+          Student without an account? <a href="register.html">Register</a>
+        </p>
       </div>
-
-      <div class="field">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          maxlength="100"
-          placeholder="Enter your password"
-        />
-        <small class="field-error" id="passwordError"></small>
-      </div>
-
-      <button type="submit" id="loginBtn">Log in</button>
-      <p class="form-message" id="formMessage" role="alert"></p>
-    </form>
-
-    <!-- Success redirects to the dashboard for the user's role. -->
+    </div>
   </main>
 
   <script src="js/login.js"></script>

@@ -45,7 +45,9 @@ function validate(username, password) {
 }
 
 function dashboardFor(role) {
-  return role === 'admin' ? '/admin.html' : '/lecturer.html';
+  if (role === 'admin') return '/admin.html';
+  if (role === 'student') return '/student.html';
+  return '/lecturer.html';
 }
 
 form.addEventListener('submit', async (event) => {

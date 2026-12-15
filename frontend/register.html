@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration | Attendance Management System</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-body-tertiary">
+  <main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="auth-card card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <img src="img/logo.jpeg" alt="Arsi University logo" class="login-logo" />
+        <h1 class="h3 text-center mb-1">Student Registration</h1>
+        <p class="text-center text-muted small mb-4">
+          Use the student ID your administrator added for you.
+        </p>
+
+        <form id="registerForm" novalidate>
+          <div class="mb-3">
+            <label for="studentId" class="form-label">Student ID</label>
+            <input id="studentId" name="student_id" type="text" class="form-control"
+                   maxlength="20" autocomplete="username" placeholder="e.g. RU001" />
+            <small class="field-error" id="studentIdError"></small>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" name="password" type="password" class="form-control"
+                   maxlength="100" autocomplete="new-password" placeholder="At least 6 characters" />
+            <small class="field-error" id="passwordError"></small>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <input id="confirmPassword" name="confirm_password" type="password" class="form-control"
+                   maxlength="100" autocomplete="new-password" placeholder="Repeat your password" />
+            <small class="field-error" id="confirmPasswordError"></small>
+          </div>
+
+          <button type="submit" id="registerBtn" class="btn btn-primary w-100">Create Account</button>
+          <p class="form-message" id="formMessage" role="alert"></p>
+        </form>
+
+        <p class="text-center small mb-0 mt-3">
+          Already have an account? <a href="login.html">Log in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/register.js"></script>
+</body>
+</html>

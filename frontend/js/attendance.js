@@ -1,7 +1,7 @@
 // attendance.js
 // Attendance page: reads the selected class from the URL, lists the students
-// of that section, lets the lecturer mark each one Present or Absent and
-// saves the result to MySQL.
+// of that section, pre-fills a saved session for editing, and saves the
+// result (new or updated) to MySQL.
 
 const $ = (id) => document.getElementById(id);
 
@@ -15,6 +15,7 @@ const classType = params.get('class_type') || '';
 const date = params.get('date') || '';
 
 let students = [];
+let editing = false;
 
 function todayISO() {
   const now = new Date();
@@ -47,6 +48,15 @@ async function api(method, url) {
   return { ok: response.ok && data.ok === true, status: response.status, data };
 }
 
+function sessionQuery() {
+  return new URLSearchParams({
+    course_id: courseId,
+    section,
+    class_type: classType,
+    date
+  }).toString();
+}
+
 // ---------- session guard + page setup ----------
 (async function init() {
   const me = await api('GET', '/api/me');
@@ -55,7 +65,7 @@ async function api(method, url) {
     return;
   }
   if (me.data.user.role !== 'lecturer') {
-    window.location.href = '/admin.html';
+    window.location.href = me.data.user.role === 'student' ? '/student.html' : '/admin.html';
     return;
   }
 
@@ -74,7 +84,7 @@ async function api(method, url) {
     return;
   }
 
-  // The course must be assigned to this lecturer.
+  // The course must be assigned to this teacher.
   const courses = await api('GET', '/api/lecturer/courses');
   const course = courses.ok ? courses.data.courses.find((c) => c.id === courseId) : null;
   if (!course) {
@@ -101,14 +111,14 @@ async function loadStudents() {
   const res = await api('GET', '/api/lecturer/students?section=' + encodeURIComponent(section));
 
   if (!res.ok) {
-    table.innerHTML = '<tr><td colspan="5" class="empty">Could not load students.</td></tr>';
+    table.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Could not load students.</td></tr>';
     return;
   }
 
   const loaded = res.data.students;
 
   if (loaded.length === 0) {
-    table.innerHTML = '<tr><td colspan="5" class="empty">No students in this section yet.</td></tr>';
+    table.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No students in this section yet.</td></tr>';
     return;
   }
 
@@ -135,6 +145,43 @@ async function loadStudents() {
     </tr>`).join('');
 
   updateCounts();
+  await loadSession();
+}
+
+// Loads an existing session (if any) and fills the radio buttons.
+async function loadSession() {
+  const res = await api('GET', '/api/lecturer/attendance/session?' + sessionQuery());
+  if (!res.ok || !res.data.exists) return;
+
+  editing = true;
+
+  res.data.entries.forEach((entry) => {
+    const input = document.querySelector(
+      `input[name="student-${entry.student_id}"][value="${entry.status}"]`
+    );
+    if (input) input.checked = true;
+  });
+
+  updateCounts();
+  applyMode();
+}
+
+function applyMode() {
+  const notice = $('sessionNotice');
+  const saveBtn = $('saveBtn');
+
+  if (editing) {
+    notice.className = 'alert alert-info';
+    notice.textContent = 'You are editing a saved attendance session. Changes update the existing record.';
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Update Attendance';
+    return;
+  }
+
+  notice.className = 'alert alert-info d-none';
+  notice.textContent = '';
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save Attendance';
 }
 
 function updateCounts() {
@@ -152,7 +199,7 @@ $('studentsTable').addEventListener('change', (event) => {
   }
 });
 
-// ---------- save ----------
+// ---------- save / update ----------
 $('saveBtn').addEventListener('click', async () => {
   const message = $('pageMessage');
   const saveBtn = $('saveBtn');
@@ -184,12 +231,13 @@ $('saveBtn').addEventListener('click', async () => {
     return;
   }
 
+  const wasEditing = editing;
   saveBtn.disabled = true;
   saveBtn.textContent = 'Saving...';
 
   try {
     const response = await fetch('/api/lecturer/attendance', {
-      method: 'POST',
+      method: editing ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         course_id: courseId,
@@ -206,18 +254,24 @@ $('saveBtn').addEventListener('click', async () => {
       message.textContent = data.message || 'Could not save attendance.';
       message.className = 'form-message error';
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Save Attendance';
+      saveBtn.textContent = editing ? 'Update Attendance' : 'Save Attendance';
+
+      // The session was saved somewhere else in the meantime: reload it.
+      if (response.status === 409) await loadSession();
       return;
     }
 
-    message.textContent = `Attendance saved successfully for ${data.saved} student(s).`;
+    editing = true;
+    message.textContent = wasEditing
+      ? `Attendance updated for ${data.updated} student(s).`
+      : `Attendance saved successfully for ${data.saved} student(s).`;
     message.className = 'form-message success';
-    saveBtn.textContent = 'Saved';
+    applyMode();
   } catch (err) {
     console.error(err);
     message.textContent = 'Cannot reach the server. Is it running?';
     message.className = 'form-message error';
     saveBtn.disabled = false;
-    saveBtn.textContent = 'Save Attendance';
+    saveBtn.textContent = editing ? 'Update Attendance' : 'Save Attendance';
   }
 });
