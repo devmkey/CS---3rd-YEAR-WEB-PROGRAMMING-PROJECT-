@@ -44,10 +44,6 @@ function formatDate(value) {
   return `${day}/${month}/${year}`;
 }
 
-function formatTime(value) {
-  return String(value || '').slice(0, 5);
-}
-
 // Keeps the current selection when a select is refilled.
 function fillSelect(select, placeholder, items, valueFn, labelFn) {
   const current = select.value;
@@ -701,172 +697,7 @@ $('lecturersTable').addEventListener('click', (event) => {
   if (button.dataset.action === 'delete') deleteLecturer(id);
 });
 
-// ============================================================
-// Assignments
-// ============================================================
 
-async function loadAssignments() {
-  const res = await api('GET', '/api/admin/assignments');
-  if (!res.ok) {
-    $('assignmentsTable').innerHTML = '<tr><td colspan="4" class="text-center text-muted">Could not load assignments.</td></tr>';
-    return;
-  }
-
-  const assignments = res.data.assignments;
-  if (assignments.length === 0) {
-    $('assignmentsTable').innerHTML = '<tr><td colspan="4" class="text-center text-muted">No assignments yet.</td></tr>';
-    return;
-  }
-
-  $('assignmentsTable').innerHTML = assignments.map((a, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(a.lecturer_name)}</td>
-      <td>${escapeHtml(a.course_code)} - ${escapeHtml(a.course_name)}</td>
-      <td class="actions">
-        <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove" data-id="${a.id}">Remove</button>
-      </td>
-    </tr>`).join('');
-}
-
-$('assignForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  showMessage($('assignMessage'), '', '');
-
-  const lecturerId = Number($('assignLecturer').value);
-  const courseId = Number($('assignCourse').value);
-
-  if (!lecturerId || !courseId) {
-    showMessage($('assignMessage'), 'Choose a teacher and a course.', 'error');
-    return;
-  }
-
-  const res = await api('POST', '/api/admin/assignments', { lecturer_id: lecturerId, course_id: courseId });
-  if (!res.ok) {
-    showMessage($('assignMessage'), res.data.message || 'Could not assign course.', 'error');
-    return;
-  }
-
-  showMessage($('assignMessage'), 'Course assigned.', 'success');
-  await Promise.all([loadAssignments(), loadLecturers()]);
-});
-
-$('assignmentsTable').addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action="remove"]');
-  if (!button) return;
-  if (!confirm('Remove this assignment?')) return;
-
-  const res = await api('DELETE', '/api/admin/assignments/' + button.dataset.id);
-  if (!res.ok) {
-    showMessage($('assignMessage'), res.data.message || 'Could not remove assignment.', 'error');
-    return;
-  }
-
-  showMessage($('assignMessage'), 'Assignment removed.', 'success');
-  await Promise.all([loadAssignments(), loadLecturers()]);
-});
-
-// ============================================================
-// Schedules
-// ============================================================
-
-async function loadSchedules() {
-  const res = await api('GET', '/api/admin/schedules');
-  if (!res.ok) {
-    $('schedulesTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">Could not load schedules.</td></tr>';
-    return;
-  }
-
-  schedules = res.data.schedules;
-  $('scheduleCount').textContent = schedules.length;
-
-  if (schedules.length === 0) {
-    $('schedulesTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">No schedule entries yet.</td></tr>';
-    return;
-  }
-
-  $('schedulesTable').innerHTML = schedules.map((s, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(s.day_of_week)}</td>
-      <td>${formatTime(s.start_time)} - ${formatTime(s.end_time)}</td>
-      <td>${escapeHtml(s.course_code)} - ${escapeHtml(s.course_name)}</td>
-      <td>${escapeHtml(s.lecturer_name)}</td>
-      <td>${escapeHtml(s.section)}</td>
-      <td>${escapeHtml(s.class_type)}</td>
-      <td>${s.room ? escapeHtml(s.room) : '-'}</td>
-      <td class="actions">
-        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${s.id}">Delete</button>
-      </td>
-    </tr>`).join('');
-}
-
-$('scheduleForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  showMessage($('scheduleMessage'), '', '');
-
-  const body = {
-    lecturer_id: Number($('scheduleLecturer').value) || null,
-    course_id: Number($('scheduleCourse').value) || null,
-    section: $('scheduleSection').value,
-    class_type: $('scheduleClassType').value,
-    day_of_week: $('scheduleDay').value,
-    start_time: $('scheduleStart').value,
-    end_time: $('scheduleEnd').value,
-    room: $('scheduleRoom').value.trim()
-  };
-
-  if (!body.lecturer_id || !body.course_id || !body.section || !body.class_type || !body.day_of_week || !body.start_time || !body.end_time) {
-    showMessage($('scheduleMessage'), 'Fill in all the schedule fields.', 'error');
-    return;
-  }
-
-  const res = await api('POST', '/api/admin/schedules', body);
-  if (!res.ok) {
-    showMessage($('scheduleMessage'), res.data.message || 'Could not add schedule.', 'error');
-    return;
-  }
-
-  showMessage($('scheduleMessage'), 'Schedule added.', 'success');
-  $('scheduleForm').reset();
-  await loadSchedules();
-});
-
-$('schedulesTable').addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action="delete"]');
-  if (!button) return;
-  if (!confirm('Delete this schedule entry?')) return;
-
-  const res = await api('DELETE', '/api/admin/schedules/' + button.dataset.id);
-  if (!res.ok) {
-    showMessage($('scheduleMessage'), res.data.message || 'Could not delete schedule.', 'error');
-    return;
-  }
-
-  showMessage($('scheduleMessage'), 'Schedule deleted.', 'success');
-  await loadSchedules();
-});
-
-$('generateSchedulesBtn').addEventListener('click', async () => {
-  showMessage($('generateMessage'), '', '');
-  if (!confirm('Generate a timetable for every assigned course that has none?')) return;
-
-  $('generateSchedulesBtn').disabled = true;
-  const res = await api('POST', '/api/admin/schedules/generate');
-  $('generateSchedulesBtn').disabled = false;
-
-  if (!res.ok) {
-    showMessage($('generateMessage'), res.data.message || 'Could not generate schedules.', 'error');
-    return;
-  }
-
-  showMessage(
-    $('generateMessage'),
-    `Created ${res.data.created} entries (${res.data.skipped} already existed or had no free slot).`,
-    'success'
-  );
-  await loadSchedules();
-});
 
 // ============================================================
 // Attendance records
@@ -1017,4 +848,3 @@ $('reportForm').addEventListener('submit', async (event) => {
 $('reportExportBtn').addEventListener('click', () => {
   window.location.href = '/api/admin/reports/export?' + reportParams().toString();
 });
-                 
