@@ -4,12 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard | Attendance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-body-tertiary">
+<body>
+  <header class="admin-topbar">
+    <button type="button" class="menu-btn" id="sidebarToggleBtn" aria-controls="adminSidebar" aria-expanded="false" aria-label="Open menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+    <span class="topbar-brand">ARU SAMS</span>
+    <span class="topbar-sub">Admin</span>
+  </header>
+
   <div class="admin-layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="adminSidebar">
+      <button type="button" class="sidebar-close" id="sidebarCloseBtn" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
       <div class="sidebar-brand">
         <div class="sidebar-logo" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -96,16 +118,20 @@
       </div>
     </aside>
 
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
     <main class="sidebar-main">
       <div class="container py-4">
-        <h1 class="h3 mb-1">Admin Dashboard</h1>
-        <p class="text-muted mb-4">Manage departments, students, teachers, courses and schedules. Review attendance and reports.</p>
+        <header class="page-head">
+          <h1 class="page-title h3 mb-1">Admin Dashboard</h1>
+          <p class="page-subtitle mb-0">Manage departments, students, teachers, courses and schedules. Review attendance and reports.</p>
+        </header>
 
         <!-- ==================== Departments ==================== -->
         <section class="panel" id="panel-departments" hidden>
           <div class="row g-3">
             <div class="col-lg-4">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3" id="departmentFormTitle">Add Department</h2>
                   <form id="departmentForm" novalidate>
@@ -131,7 +157,7 @@
             </div>
 
             <div class="col-lg-8">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h6 mb-0">Departments</h2>
                   <span class="badge text-bg-primary" id="departmentCount">0</span>
@@ -157,7 +183,7 @@
         <section class="panel" id="panel-students">
           <div class="row g-3">
             <div class="col-lg-4">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3" id="studentFormTitle">Add Student</h2>
                   <form id="studentForm" novalidate>
@@ -199,7 +225,7 @@
             </div>
 
             <div class="col-lg-8">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h6 mb-0">Students</h2>
                   <span class="badge text-bg-primary" id="studentCount">0</span>
@@ -225,7 +251,7 @@
         <section class="panel" id="panel-lecturers" hidden>
           <div class="row g-3">
             <div class="col-lg-4">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3" id="lecturerFormTitle">Add Teacher</h2>
                   <form id="lecturerForm" novalidate>
@@ -257,7 +283,7 @@
             </div>
 
             <div class="col-lg-8">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h6 mb-0">Teachers</h2>
                   <span class="badge text-bg-primary" id="lecturerCount">0</span>
@@ -278,7 +304,7 @@
             </div>
 
             <div class="col-12">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3">Assign Course to Teacher</h2>
                   <form id="assignForm" class="row g-2 align-items-end" novalidate>
@@ -317,7 +343,7 @@
         <section class="panel" id="panel-courses" hidden>
           <div class="row g-3">
             <div class="col-lg-4">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3" id="courseFormTitle">Add Course</h2>
                   <form id="courseForm" novalidate>
@@ -350,7 +376,7 @@
             </div>
 
             <div class="col-lg-8">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h6 mb-0">Courses / Subjects</h2>
                   <span class="badge text-bg-primary" id="courseCount">0</span>
@@ -376,7 +402,7 @@
         <section class="panel" id="panel-schedules" hidden>
           <div class="row g-3">
             <div class="col-lg-4">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-body">
                   <h2 class="h5 mb-3">Add Class Schedule</h2>
                   <form id="scheduleForm" novalidate>
@@ -432,7 +458,7 @@
                 </div>
               </div>
 
-              <div class="card shadow-sm mt-3">
+              <div class="card mt-3">
                 <div class="card-body">
                   <h2 class="h6">Auto-generate Timetable</h2>
                   <p class="text-muted small mb-2">Creates a weekly lecture and lab slot for every assigned course that has no timetable yet.</p>
@@ -443,7 +469,7 @@
             </div>
 
             <div class="col-lg-8">
-              <div class="card shadow-sm">
+              <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h6 mb-0">Weekly Timetable</h2>
                   <span class="badge text-bg-primary" id="scheduleCount">0</span>
@@ -467,7 +493,7 @@
 
         <!-- ==================== Records ==================== -->
         <section class="panel" id="panel-records" hidden>
-          <div class="card shadow-sm">
+          <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
               <h2 class="h6 mb-0">Saved Attendance Records</h2>
               <span class="badge text-bg-primary" id="recordCount">0</span>
@@ -489,7 +515,7 @@
             </div>
           </div>
 
-          <div class="card shadow-sm mt-3">
+          <div class="card mt-3">
             <div class="card-body">
               <h2 class="h6 mb-3">Download Full Attendance Sheet</h2>
               <form id="sheetForm" class="row g-2 align-items-end" novalidate>
@@ -520,7 +546,7 @@
 
         <!-- ==================== Reports ==================== -->
         <section class="panel" id="panel-reports" hidden>
-          <div class="card shadow-sm">
+          <div class="card">
             <div class="card-header">
               <h2 class="h6 mb-0">Customized Attendance Report</h2>
             </div>
@@ -601,5 +627,30 @@
   </div>
 
   <script src="js/admin.js"></script>
+  <script>
+    // Mobile sidebar drawer - UI only. Admin tab logic stays in admin.js.
+    (function () {
+      const sidebar = document.getElementById('adminSidebar');
+      const toggle = document.getElementById('sidebarToggleBtn');
+      const closeBtn = document.getElementById('sidebarCloseBtn');
+      const backdrop = document.getElementById('sidebarBackdrop');
+
+      function setOpen(open) {
+        sidebar.classList.toggle('is-open', open);
+        document.body.classList.toggle('sidebar-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+
+      toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
+      closeBtn.addEventListener('click', () => setOpen(false));
+      backdrop.addEventListener('click', () => setOpen(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setOpen(false);
+      });
+      sidebar.querySelectorAll('.side-link').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+    })();
+  </script>
 </body>
 </html>
