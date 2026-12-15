@@ -1,6 +1,6 @@
 // admin.js
 // Admin dashboard: departments, students, teachers, courses, assignments,
-// schedules, attendance records and reports.
+// attendance records and reports.
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,7 +62,6 @@ let departments = [];
 let students = [];
 let courses = [];
 let lecturers = [];
-let schedules = [];
 let records = [];
 
 // ---------- tabs ----------
@@ -98,7 +97,7 @@ document.querySelectorAll('.side-link').forEach((tab) => {
     loadLecturers(),
     loadRecords()
   ]);
-  await Promise.all([loadAssignments(), loadSchedules()]);
+  await loadAssignments();
   populateSelects();
 })();
 
@@ -113,10 +112,6 @@ function populateSelects() {
     (d) => d.code, (d) => `${d.code} - ${d.name}`);
   fillSelect($('courseDepartment'), 'Select department', departments,
     (d) => d.id, (d) => `${d.code} - ${d.name}`);
-  fillSelect($('scheduleLecturer'), 'Select teacher', lecturers,
-    (l) => l.id, (l) => `${l.full_name} (${l.username})`);
-  fillSelect($('scheduleCourse'), 'Select course', courses,
-    (c) => c.id, (c) => `${c.course_code} - ${c.course_name}`);
   fillSelect($('assignLecturer'), 'Select teacher', lecturers,
     (l) => l.id, (l) => `${l.full_name} (${l.username})`);
   fillSelect($('assignCourse'), 'Select course', courses,
@@ -546,7 +541,7 @@ async function deleteCourse(id) {
   }
 
   showMessage($('courseMessage'), 'Course deleted.', 'success');
-  await Promise.all([loadCourses(), loadLecturers(), loadSchedules(), loadRecords()]);
+  await Promise.all([loadCourses(), loadLecturers(), loadRecords()]);
   await loadAssignments();
   populateSelects();
 }
@@ -693,7 +688,7 @@ async function deleteLecturer(id) {
 
   showMessage($('lecturerMessage'), 'Teacher deleted.', 'success');
   if ($('lecturerEditId').value === String(id)) resetLecturerForm();
-  await Promise.all([loadLecturers(), loadSchedules(), loadRecords()]);
+  await Promise.all([loadLecturers(), loadRecords()]);
   await loadAssignments();
   populateSelects();
 }
@@ -1022,3 +1017,4 @@ $('reportForm').addEventListener('submit', async (event) => {
 $('reportExportBtn').addEventListener('click', () => {
   window.location.href = '/api/admin/reports/export?' + reportParams().toString();
 });
+                 

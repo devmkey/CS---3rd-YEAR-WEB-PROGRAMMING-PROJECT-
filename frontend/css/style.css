@@ -402,7 +402,7 @@ body {
 
 @media (min-width: 992px) {
   body.sidebar-open {
-    overflow: auto;
+    overflow-y: auto;
   }
 }
 

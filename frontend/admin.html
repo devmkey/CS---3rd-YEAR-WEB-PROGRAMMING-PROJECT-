@@ -80,13 +80,6 @@
           <span>Courses</span>
         </button>
 
-        <button type="button" class="side-link" data-tab="schedules">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" /><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
-          </svg>
-          <span>Schedules</span>
-        </button>
-
         <button type="button" class="side-link" data-tab="records">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="8" y="2" width="8" height="4" rx="1" />
@@ -124,7 +117,7 @@
       <div class="container py-4">
         <header class="page-head">
           <h1 class="page-title h3 mb-1">Admin Dashboard</h1>
-          <p class="page-subtitle mb-0">Manage departments, students, teachers, courses and schedules. Review attendance and reports.</p>
+          <p class="page-subtitle mb-0">Manage departments, students, teachers and courses. Review attendance and reports.</p>
         </header>
 
         <!-- ==================== Departments ==================== -->
@@ -389,99 +382,6 @@
                       </thead>
                       <tbody id="coursesTable">
                         <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== Schedules ==================== -->
-        <section class="panel" id="panel-schedules" hidden>
-          <div class="row g-3">
-            <div class="col-lg-4">
-              <div class="card">
-                <div class="card-body">
-                  <h2 class="h5 mb-3">Add Class Schedule</h2>
-                  <form id="scheduleForm" novalidate>
-                    <div class="mb-3">
-                      <label for="scheduleLecturer" class="form-label">Teacher</label>
-                      <select id="scheduleLecturer" class="form-select"></select>
-                    </div>
-                    <div class="mb-3">
-                      <label for="scheduleCourse" class="form-label">Course</label>
-                      <select id="scheduleCourse" class="form-select"></select>
-                    </div>
-                    <div class="mb-3">
-                      <label for="scheduleSection" class="form-label">Section</label>
-                      <select id="scheduleSection" class="form-select">
-                        <option value="">Select section</option>
-                        <option value="Section 1">Section 1</option>
-                        <option value="Section 2">Section 2</option>
-                      </select>
-                    </div>
-                    <div class="mb-3">
-                      <label for="scheduleClassType" class="form-label">Class Type</label>
-                      <select id="scheduleClassType" class="form-select">
-                        <option value="">Select type</option>
-                        <option value="Lecture">Lecture</option>
-                        <option value="Laboratory">Laboratory</option>
-                      </select>
-                    </div>
-                    <div class="mb-3">
-                      <label for="scheduleDay" class="form-label">Day</label>
-                      <select id="scheduleDay" class="form-select">
-                        <option value="">Select day</option>
-                        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
-                        <option>Thursday</option><option>Friday</option><option>Saturday</option>
-                      </select>
-                    </div>
-                    <div class="row">
-                      <div class="col-6 mb-3">
-                        <label for="scheduleStart" class="form-label">Start</label>
-                        <input id="scheduleStart" type="time" class="form-control" />
-                      </div>
-                      <div class="col-6 mb-3">
-                        <label for="scheduleEnd" class="form-label">End</label>
-                        <input id="scheduleEnd" type="time" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="mb-3">
-                      <label for="scheduleRoom" class="form-label">Room</label>
-                      <input id="scheduleRoom" type="text" class="form-control" maxlength="50" placeholder="e.g. Lab 2" />
-                    </div>
-                    <button type="submit" class="btn btn-primary">Add Schedule</button>
-                    <p class="form-message" id="scheduleMessage" role="alert"></p>
-                  </form>
-                </div>
-              </div>
-
-              <div class="card mt-3">
-                <div class="card-body">
-                  <h2 class="h6">Auto-generate Timetable</h2>
-                  <p class="text-muted small mb-2">Creates a weekly lecture and lab slot for every assigned course that has no timetable yet.</p>
-                  <button type="button" id="generateSchedulesBtn" class="btn btn-outline-primary">Generate Schedules</button>
-                  <p class="form-message" id="generateMessage" role="alert"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-8">
-              <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                  <h2 class="h6 mb-0">Weekly Timetable</h2>
-                  <span class="badge text-bg-primary" id="scheduleCount">0</span>
-                </div>
-                <div class="card-body">
-                  <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                      <thead>
-                        <tr><th>#</th><th>Day</th><th>Time</th><th>Course</th><th>Teacher</th><th>Section</th><th>Type</th><th>Room</th><th>Actions</th></tr>
-                      </thead>
-                      <tbody id="schedulesTable">
-                        <tr><td colspan="9" class="text-center text-muted">Loading...</td></tr>
                       </tbody>
                     </table>
                   </div>

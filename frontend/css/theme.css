@@ -182,26 +182,26 @@ a {
   --bs-btn-bg: var(--aru-success);
   --bs-btn-border-color: var(--aru-success);
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #27854f;
-  --bs-btn-hover-border-color: #27854f;
+  --bs-btn-hover-bg: #1e7046;
+  --bs-btn-hover-border-color: #1e7046;
   --bs-btn-focus-shadow-rgb: var(--aru-success-rgb);
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #1f7143;
-  --bs-btn-active-border-color: #1f7143;
+  --bs-btn-active-bg: #19603c;
+  --bs-btn-active-border-color: #19603c;
   --bs-btn-disabled-bg: var(--aru-success);
   --bs-btn-disabled-border-color: var(--aru-success);
 }
 
 .btn-outline-success {
-  --bs-btn-color: #217a4a;
+  --bs-btn-color: var(--aru-success);
   --bs-btn-border-color: #a8d6bb;
   --bs-btn-hover-color: #fff;
   --bs-btn-hover-bg: var(--aru-success);
   --bs-btn-hover-border-color: var(--aru-success);
   --bs-btn-focus-shadow-rgb: var(--aru-success-rgb);
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #27854f;
-  --bs-btn-active-border-color: #27854f;
+  --bs-btn-active-bg: #1e7046;
+  --bs-btn-active-border-color: #1e7046;
 }
 
 .btn-danger {
