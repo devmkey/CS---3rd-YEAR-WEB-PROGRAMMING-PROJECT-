@@ -633,10 +633,12 @@ $('lecturerForm').addEventListener('submit', async (event) => {
   const isEdit = Boolean(editId);
   const username = $('lecturerUsername').value.trim();
   const fullName = $('lecturerFullName').value.trim();
+  const department = $('lecturerDepartment').value;
   const password = $('lecturerPassword').value;
 
   setFieldError('lecturerUsernameError', '');
   setFieldError('lecturerFullNameError', '');
+  setFieldError('lecturerDepartmentError', '');
   setFieldError('lecturerPasswordError', '');
   showMessage($('lecturerMessage'), '', '');
 
@@ -650,6 +652,10 @@ $('lecturerForm').addEventListener('submit', async (event) => {
   }
   if (!fullName) {
     setFieldError('lecturerFullNameError', 'Full name is required.');
+    valid = false;
+  }
+  if (!department) {
+    setFieldError('lecturerDepartmentError', 'Choose a department.');
     valid = false;
   }
   if (!isEdit && !password) {
