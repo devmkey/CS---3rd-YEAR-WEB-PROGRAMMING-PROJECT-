@@ -700,7 +700,70 @@ $('lecturersTable').addEventListener('click', (event) => {
   if (button.dataset.action === 'delete') deleteLecturer(id);
 });
 
+// ============================================================
+// Assignments
+// ============================================================
 
+async function loadAssignments() {
+  const res = await api('GET', '/api/admin/assignments');
+  if (!res.ok) {
+    $('assignmentsTable').innerHTML = '<tr><td colspan="4" class="text-center text-muted">Could not load assignments.</td></tr>';
+    return;
+  }
+
+  const assignments = res.data.assignments;
+  if (assignments.length === 0) {
+    $('assignmentsTable').innerHTML = '<tr><td colspan="4" class="text-center text-muted">No assignments yet.</td></tr>';
+    return;
+  }
+
+  $('assignmentsTable').innerHTML = assignments.map((a, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(a.lecturer_name)}</td>
+      <td>${escapeHtml(a.course_code)} - ${escapeHtml(a.course_name)}</td>
+      <td class="actions">
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove" data-id="${a.id}">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+$('assignForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  showMessage($('assignMessage'), '', '');
+
+  const lecturerId = Number($('assignLecturer').value);
+  const courseId = Number($('assignCourse').value);
+
+  if (!lecturerId || !courseId) {
+    showMessage($('assignMessage'), 'Choose a teacher and a course.', 'error');
+    return;
+  }
+
+  const res = await api('POST', '/api/admin/assignments', { lecturer_id: lecturerId, course_id: courseId });
+  if (!res.ok) {
+    showMessage($('assignMessage'), res.data.message || 'Could not assign course.', 'error');
+    return;
+  }
+
+  showMessage($('assignMessage'), 'Course assigned.', 'success');
+  await Promise.all([loadAssignments(), loadLecturers()]);
+});
+
+$('assignmentsTable').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action="remove"]');
+  if (!button) return;
+  if (!confirm('Remove this assignment?')) return;
+
+  const res = await api('DELETE', '/api/admin/assignments/' + button.dataset.id);
+  if (!res.ok) {
+    showMessage($('assignMessage'), res.data.message || 'Could not remove assignment.', 'error');
+    return;
+  }
+
+  showMessage($('assignMessage'), 'Assignment removed.', 'success');
+  await Promise.all([loadAssignments(), loadLecturers()]);
+});
 
 // ============================================================
 // Attendance records

@@ -51,10 +51,13 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,          -- bcrypt hash, never plain text
   full_name     VARCHAR(100) NOT NULL,
   role          ENUM('admin', 'lecturer', 'student') NOT NULL,
+  department    VARCHAR(10)  NULL,                -- teachers: their department code
   student_id    INT NULL UNIQUE,                -- only set for student accounts
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_users_student FOREIGN KEY (student_id)
-    REFERENCES students(id) ON DELETE CASCADE
+    REFERENCES students(id) ON DELETE CASCADE,
+  CONSTRAINT fk_users_department FOREIGN KEY (department)
+    REFERENCES departments(code) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

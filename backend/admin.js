@@ -389,14 +389,16 @@ router.delete('/courses/:id', async (req, res) => {
 router.get('/lecturers', async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT u.id, u.username, u.full_name,
+      `SELECT u.id, u.username, u.full_name, u.department,
+              d.name AS department_name,
               COALESCE(GROUP_CONCAT(CONCAT(c.course_code, ' - ', c.course_name)
                                     ORDER BY c.course_code SEPARATOR ', '), '') AS courses
        FROM users u
+       LEFT JOIN departments d ON d.code = u.department
        LEFT JOIN lecturer_courses lc ON lc.lecturer_id = u.id
        LEFT JOIN courses c ON c.id = lc.course_id
        WHERE u.role = 'lecturer'
-       GROUP BY u.id, u.username, u.full_name
+       GROUP BY u.id, u.username, u.full_name, u.department, d.name
        ORDER BY u.full_name`
     );
     return res.json({ ok: true, lecturers: rows });
@@ -410,10 +412,11 @@ router.get('/lecturers', async (req, res) => {
 router.post('/lecturers', async (req, res) => {
   const username = clean(req.body.username);
   const fullName = clean(req.body.full_name);
+  const department = clean(req.body.department).toUpperCase();
   const password = String(req.body.password || '');
 
-  if (!username || !fullName || !password) {
-    return fail(res, 400, 'Username, full name and password are required.');
+  if (!username || !fullName || !password || !department) {
+    return fail(res, 400, 'Username, full name, department and password are required.');
   }
   if (!/^[A-Za-z0-9_.-]{3,50}$/.test(username)) {
     return fail(res, 400, 'Username must be 3-50 letters, numbers, dots, dashes or underscores.');
@@ -426,17 +429,21 @@ router.post('/lecturers', async (req, res) => {
   }
 
   try {
+    if (!(await departmentExists(department))) {
+      return fail(res, 400, 'Choose a valid department.');
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const [result] = await pool.query(
-      `INSERT INTO users (username, password_hash, full_name, role)
-       VALUES (?, ?, ?, 'lecturer')`,
-      [username, passwordHash, fullName]
+      `INSERT INTO users (username, password_hash, full_name, role, department)
+       VALUES (?, ?, ?, 'lecturer', ?)`,
+      [username, passwordHash, fullName, department]
     );
 
     return res.status(201).json({
       ok: true,
-      lecturer: { id: result.insertId, username, full_name: fullName }
+      lecturer: { id: result.insertId, username, full_name: fullName, department }
     });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
@@ -454,10 +461,11 @@ router.put('/lecturers/:id', async (req, res) => {
 
   const username = clean(req.body.username);
   const fullName = clean(req.body.full_name);
+  const department = clean(req.body.department).toUpperCase();
   const password = String(req.body.password || '');
 
-  if (!username || !fullName) {
-    return fail(res, 400, 'Username and full name are required.');
+  if (!username || !fullName || !department) {
+    return fail(res, 400, 'Username, full name and department are required.');
   }
   if (!/^[A-Za-z0-9_.-]{3,50}$/.test(username)) {
     return fail(res, 400, 'Username must be 3-50 letters, numbers, dots, dashes or underscores.');
@@ -475,17 +483,20 @@ router.put('/lecturers/:id', async (req, res) => {
       [id]
     );
     if (existing.length === 0) return fail(res, 404, 'Lecturer not found.');
+    if (!(await departmentExists(department))) {
+      return fail(res, 400, 'Choose a valid department.');
+    }
 
     if (password) {
       const passwordHash = await bcrypt.hash(password, 10);
       await pool.query(
-        'UPDATE users SET username = ?, full_name = ?, password_hash = ? WHERE id = ?',
-        [username, fullName, passwordHash, id]
+        'UPDATE users SET username = ?, full_name = ?, department = ?, password_hash = ? WHERE id = ?',
+        [username, fullName, department, passwordHash, id]
       );
     } else {
       await pool.query(
-        'UPDATE users SET username = ?, full_name = ? WHERE id = ?',
-        [username, fullName, id]
+        'UPDATE users SET username = ?, full_name = ?, department = ? WHERE id = ?',
+        [username, fullName, department, id]
       );
     }
 

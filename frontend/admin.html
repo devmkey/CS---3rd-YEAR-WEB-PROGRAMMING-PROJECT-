@@ -251,14 +251,21 @@
                   <form id="lecturerForm" novalidate>
                     <input type="hidden" id="lecturerEditId" />
                     <div class="mb-3">
-                      <label for="lecturerUsername" class="form-label">Username</label>
-                      <input id="lecturerUsername" type="text" class="form-control" maxlength="50" autocomplete="off" placeholder="e.g. tesfaye" />
+                      <label for="lecturerUsername" class="form-label">Username <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input id="lecturerUsername" type="text" class="form-control" maxlength="50" autocomplete="off" placeholder="e.g. tesfaye" required />
                       <small class="field-error" id="lecturerUsernameError"></small>
                     </div>
                     <div class="mb-3">
-                      <label for="lecturerFullName" class="form-label">Full Name</label>
-                      <input id="lecturerFullName" type="text" class="form-control" maxlength="100" placeholder="Teacher full name" />
+                      <label for="lecturerFullName" class="form-label">Full Name <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input id="lecturerFullName" type="text" class="form-control" maxlength="100" placeholder="Teacher full name" required />
                       <small class="field-error" id="lecturerFullNameError"></small>
+                    </div>
+                    <div class="mb-3">
+                      <label for="lecturerDepartment" class="form-label">Department <span class="required-mark" aria-hidden="true">*</span></label>
+                      <select id="lecturerDepartment" class="form-select" required aria-required="true" aria-describedby="lecturerDepartmentError">
+                        <option value="">Select department</option>
+                      </select>
+                      <small class="field-error" id="lecturerDepartmentError"></small>
                     </div>
                     <div class="mb-3">
                       <label for="lecturerPassword" class="form-label">Password</label>
