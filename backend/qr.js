@@ -421,57 +421,53 @@ studentRouter.post('/scan', async (req, res) => {
       return fail(res, 409, 'This class is no longer active.');
     }
 
-    const [insert] = await connection.query(
-      `INSERT INTO attendance
-         (student_id, course_id, lecturer_id, section, date, class_type, status)
-       VALUES (?, ?, ?, ?, ?, ?, 'Present')
-       ON DUPLICATE KEY UPDATE id = id`,
-      [studentId, session.course_id, session.lecturer_id, session.section, session.date, session.class_type]
-    );
-
     const [courseRows] = await connection.query(
       'SELECT course_code, course_name FROM courses WHERE id = ?',
       [session.course_id]
     );
     const course = courseRows[0] || {};
+    const courseInfo = {
+      code: course.course_code,
+      name: course.course_name,
+      section: session.section,
+      class_type: session.class_type,
+      date: session.date
+    };
 
-    if (insert.affectedRows === 0) {
-      const [existing] = await connection.query(
-        `SELECT status FROM attendance
-         WHERE student_id = ? AND course_id = ? AND date = ? AND class_type = ? LIMIT 1`,
-        [studentId, session.course_id, session.date, session.class_type]
-      );
+    // Check first (the session row is locked, so close cannot race us here).
+    // The attendance unique key still protects against a concurrent manual save.
+    const [existing] = await connection.query(
+      `SELECT id, status FROM attendance
+       WHERE student_id = ? AND course_id = ? AND date = ? AND class_type = ? LIMIT 1`,
+      [studentId, session.course_id, session.date, session.class_type]
+    );
+
+    if (existing.length > 0) {
       await connection.commit();
-
-      if (existing.length > 0 && existing[0].status === 'Present') {
+      if (existing[0].status === 'Present') {
         return res.json({
           ok: true,
           alreadyMarked: true,
           message: 'You are already marked Present for this class.',
-          course: {
-            code: course.course_code,
-            name: course.course_name,
-            section: session.section,
-            class_type: session.class_type,
-            date: session.date
-          }
+          course: courseInfo
         });
       }
       return fail(res, 409, 'Attendance for this class was already recorded.');
     }
+
+    await connection.query(
+      `INSERT INTO attendance
+         (student_id, course_id, lecturer_id, section, date, class_type, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'Present')`,
+      [studentId, session.course_id, session.lecturer_id, session.section, session.date, session.class_type]
+    );
 
     await connection.commit();
     return res.status(201).json({
       ok: true,
       alreadyMarked: false,
       message: 'You are marked Present.',
-      course: {
-        code: course.course_code,
-        name: course.course_name,
-        section: session.section,
-        class_type: session.class_type,
-        date: session.date
-      }
+      course: courseInfo
     });
   } catch (err) {
     if (connection) {
