@@ -594,6 +594,7 @@ function startEditLecturer(id) {
   $('lecturerEditId').value = lecturer.id;
   $('lecturerUsername').value = lecturer.username;
   $('lecturerFullName').value = lecturer.full_name;
+  $('lecturerDepartment').value = lecturer.department || '';
   $('lecturerPassword').value = '';
   $('lecturerFormTitle').textContent = 'Edit Teacher';
   $('lecturerSubmitBtn').textContent = 'Save Changes';
@@ -602,6 +603,7 @@ function startEditLecturer(id) {
 
   setFieldError('lecturerUsernameError', '');
   setFieldError('lecturerFullNameError', '');
+  setFieldError('lecturerDepartmentError', '');
   setFieldError('lecturerPasswordError', '');
   showMessage($('lecturerMessage'), '', '');
 }
@@ -615,6 +617,7 @@ function resetLecturerForm() {
   $('lecturerPasswordHint').hidden = true;
   setFieldError('lecturerUsernameError', '');
   setFieldError('lecturerFullNameError', '');
+  setFieldError('lecturerDepartmentError', '');
   setFieldError('lecturerPasswordError', '');
 }
 
