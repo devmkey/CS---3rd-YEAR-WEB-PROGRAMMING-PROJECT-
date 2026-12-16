@@ -489,7 +489,6 @@ body {
   row-gap: 0.5rem;
 }
 
-.report-badges .badge,
 #reportTotals .badge {
   padding: 0.45em 0.75em;
   font-size: 0.8125rem;
@@ -614,10 +613,6 @@ body {
   min-width: 150px;
 }
 
-.narrow-card {
-  max-width: 560px;
-}
-
 /* Visible keyboard focus on custom controls. */
 .side-link:focus-visible,
 .signout:focus-visible,
@@ -632,4 +627,313 @@ body {
 .sidebar .signout:focus-visible,
 .sidebar .sidebar-close:focus-visible {
   outline-color: #9fd4b6;
+}
+
+/* ---------- QR attendance ---------- */
+
+.badge-status-active {
+  background: #e9f7ef;
+  color: #1b6b41;
+  box-shadow: inset 0 0 0 1px #bfe3cf;
+}
+
+.badge-status-expired {
+  background: #fdf6e8;
+  color: #7a4d0b;
+  box-shadow: inset 0 0 0 1px #f0d9a8;
+}
+
+.badge-status-closed {
+  background: #eef2ef;
+  color: #43554a;
+  box-shadow: inset 0 0 0 1px #dde5e0;
+}
+
+.qr-empty {
+  padding: 3rem 1rem;
+  color: var(--aru-muted);
+  text-align: center;
+}
+
+.qr-empty svg {
+  margin-bottom: 1rem;
+  color: #b9c9bf;
+}
+
+.qr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  gap: var(--aru-space-3);
+  align-items: center;
+}
+
+.qr-code-box {
+  text-align: center;
+}
+
+.qr-code {
+  display: inline-block;
+  padding: 1rem;
+  border: 1px solid var(--aru-border);
+  border-radius: var(--aru-radius);
+  background: #fff;
+}
+
+.qr-code svg {
+  display: block;
+  width: min(300px, 100%);
+  height: auto;
+}
+
+.qr-countdown {
+  color: var(--aru-primary);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.qr-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--aru-border);
+}
+
+.qr-stat-value {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qr-progress {
+  height: 0.5rem;
+  margin-top: var(--aru-space-2);
+}
+
+@media (max-width: 767.98px) {
+  .qr-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Student QR scanner ---------- */
+
+.qr-reader {
+  max-width: 420px;
+  overflow: hidden;
+  border: 1px solid var(--aru-border);
+  border-radius: var(--aru-radius);
+  background: #0b1f15;
+}
+
+.qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ---------- Projector display ---------- */
+
+.projector-body {
+  min-height: 100vh;
+}
+
+.projector-shell {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2vh, 1.5rem);
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.projector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--aru-border);
+}
+
+.projector-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-mark-lg {
+  width: 44px;
+  height: 44px;
+}
+
+.projector-brand-text strong {
+  display: block;
+  color: var(--aru-primary);
+  font-size: 1.125rem;
+  letter-spacing: 0.02em;
+}
+
+.projector-brand-text span {
+  display: block;
+  color: var(--aru-muted);
+  font-size: 0.8125rem;
+}
+
+.projector-class h1 {
+  margin-bottom: 0.25rem;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.projector-class p {
+  color: var(--aru-muted);
+  font-size: clamp(0.9rem, 1.4vw, 1.125rem);
+}
+
+.projector-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.projector-qr-wrap {
+  text-align: center;
+}
+
+.projector-qr {
+  display: inline-block;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--aru-border);
+  border-radius: var(--aru-radius);
+  background: #fff;
+  box-shadow: var(--aru-shadow-card);
+}
+
+.projector-qr svg {
+  display: block;
+  width: min(48vh, 48vw, 560px);
+  height: auto;
+}
+
+.projector-qr-hint {
+  margin: 1rem 0 0;
+  color: var(--aru-muted);
+  font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+}
+
+.projector-qr-placeholder {
+  display: grid;
+  place-items: center;
+  width: min(48vh, 48vw, 560px);
+  aspect-ratio: 1;
+  color: var(--aru-muted);
+  font-weight: 600;
+}
+
+.projector-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--aru-border);
+  border-radius: var(--aru-radius);
+  background: #fff;
+  box-shadow: var(--aru-shadow-card);
+}
+
+.projector-label {
+  display: block;
+  color: var(--aru-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.projector-timer {
+  display: block;
+  color: var(--aru-primary);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.projector-block-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.projector-count {
+  display: block;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.projector-count-success {
+  color: var(--aru-success);
+}
+
+.projector-progress {
+  height: 0.625rem;
+}
+
+.projector-refresh {
+  color: var(--aru-muted);
+  font-size: 0.875rem;
+}
+
+.projector-foot {
+  padding-top: 1rem;
+  border-top: 1px solid var(--aru-border);
+  color: var(--aru-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.projector-error {
+  padding: 1rem 1.25rem;
+  border: 1px solid #f0c8c3;
+  border-radius: var(--aru-radius);
+  background: #fdf0ee;
+  color: #8a1c13;
+}
+
+@media (max-width: 991.98px) {
+  .projector-main {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .projector-side {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .projector-qr svg {
+    width: min(60vw, 420px);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .projector-head {
+    flex-wrap: wrap;
+  }
+
+  .projector-brand-text span {
+    display: none;
+  }
 }

@@ -5,6 +5,14 @@
 const $ = (id) => document.getElementById(id);
 
 let myCourses = [];
+let recordRows = [];
+
+// QR session state (see the QR section at the bottom).
+let qrSession = null;
+let qrSessionSeconds = 0;
+let qrTokenSeconds = 0;
+let qrPollTimer = null;
+let qrTickTimer = null;
 
 function todayISO() {
   const now = new Date();
@@ -75,15 +83,51 @@ function fillSelect(select, placeholder, items, valueFn, labelFn) {
 
   $('dateInput').value = todayISO();
   $('dateInput').max = todayISO();
+  $('qrDateInput').value = todayISO();
+  $('qrDateInput').max = todayISO();
 
   await loadCourses();
   await Promise.all([loadSchedules(), loadRecords()]);
+  await loadActiveQrSession();
 })();
 
 $('logoutBtn').addEventListener('click', async () => {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {});
   window.location.href = '/login.html';
 });
+
+// ---------- sidebar drawer + tabs ----------
+(function initTeacherNav() {
+  const sidebar = $('teacherSidebar');
+  const toggle = $('teacherToggleBtn');
+  const closeBtn = $('teacherCloseBtn');
+  const backdrop = $('teacherBackdrop');
+
+  const setOpen = (open) => {
+    sidebar.classList.toggle('is-open', open);
+    document.body.classList.toggle('sidebar-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+
+  document.querySelectorAll('.side-link[data-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.side-link[data-tab]').forEach((item) => {
+        item.classList.toggle('active', item === tab);
+      });
+      document.querySelectorAll('.panel').forEach((panel) => {
+        panel.hidden = panel.id !== 'panel-' + tab.dataset.tab;
+      });
+      setOpen(false);
+    });
+  });
+})();
 
 // ---------- assigned courses ----------
 async function loadCourses() {
@@ -109,6 +153,8 @@ async function loadCourses() {
   fillSelect($('scheduleCourse'), 'Select course', myCourses, (c) => c.id, labelless);
   fillSelect($('sheetCourse'), 'Select course', myCourses, (c) => c.id, labelless);
   fillSelect($('reportCourse'), 'All my courses', myCourses, (c) => c.id, labelless);
+  fillSelect($('qrCourseSelect'), 'Select course', myCourses, (c) => c.id, labelless);
+  fillSelect($('recordsCourseFilter'), 'All courses', myCourses, (c) => c.id, labelless);
 }
 
 // ---------- start attendance ----------
@@ -256,15 +302,35 @@ async function loadRecords() {
     return;
   }
 
-  const records = res.data.records;
-  $('recordCount').textContent = records.length;
+  recordRows = res.data.records;
+  renderRecords();
+}
 
-  if (records.length === 0) {
+// Filters the saved records table by course, section and exact date.
+function renderRecords() {
+  const course = $('recordsCourseFilter').value;
+  const section = $('recordsSectionFilter').value;
+  const date = $('recordsDateFilter').value;
+
+  const filtered = recordRows.filter((r) =>
+    (!course || String(r.course_id) === course) &&
+    (!section || r.section === section) &&
+    (!date || r.date === date)
+  );
+
+  $('recordCount').textContent = filtered.length;
+
+  if (recordRows.length === 0) {
     $('recordsTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">Nothing saved yet.</td></tr>';
     return;
   }
 
-  $('recordsTable').innerHTML = records.map((r, i) => `
+  if (filtered.length === 0) {
+    $('recordsTable').innerHTML = '<tr><td colspan="9" class="text-center text-muted">No records match these filters.</td></tr>';
+    return;
+  }
+
+  $('recordsTable').innerHTML = filtered.map((r, i) => `
     <tr>
       <td>${i + 1}</td>
       <td>${formatDate(r.date)}</td>
@@ -284,6 +350,16 @@ async function loadRecords() {
       </td>
     </tr>`).join('');
 }
+
+$('recordsCourseFilter').addEventListener('change', renderRecords);
+$('recordsSectionFilter').addEventListener('change', renderRecords);
+$('recordsDateFilter').addEventListener('change', renderRecords);
+$('recordsClearFilters').addEventListener('click', () => {
+  $('recordsCourseFilter').value = '';
+  $('recordsSectionFilter').value = '';
+  $('recordsDateFilter').value = '';
+  renderRecords();
+});
 
 $('recordsTable').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]');
@@ -391,4 +467,188 @@ $('reportForm').addEventListener('submit', async (event) => {
 
 $('reportExportBtn').addEventListener('click', () => {
   window.location.href = '/api/lecturer/reports/export?' + reportParams().toString();
+});
+
+// ============================================================
+// QR attendance
+// ============================================================
+
+function formatCountdown(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function setQrStatus(status) {
+  const badge = $('qrStatusBadge');
+  const labels = { active: 'Live', expired: 'Expired', closed: 'Ended' };
+  const variants = {
+    active: 'badge-status-active',
+    expired: 'badge-status-expired',
+    closed: 'badge-status-closed'
+  };
+
+  badge.textContent = labels[status] || 'No session';
+  badge.className = 'badge ' + (variants[status] || 'text-bg-secondary');
+}
+
+function updateQrCountdowns() {
+  $('qrCountdown').textContent = formatCountdown(qrSessionSeconds);
+  $('qrTokenCountdown').textContent = Math.max(0, qrTokenSeconds);
+}
+
+function startQrTimers() {
+  if (!qrPollTimer) qrPollTimer = setInterval(refreshQrSession, 3000);
+  if (!qrTickTimer) {
+    qrTickTimer = setInterval(() => {
+      if (qrSessionSeconds > 0) qrSessionSeconds--;
+      if (qrTokenSeconds > 0) qrTokenSeconds--;
+      updateQrCountdowns();
+    }, 1000);
+  }
+}
+
+function applyQrState(data) {
+  const s = data.session;
+  qrSession = s;
+  qrSessionSeconds = s.seconds_remaining;
+  qrTokenSeconds = s.token_seconds_remaining;
+
+  $('qrEmptyState').hidden = true;
+  $('qrSessionView').hidden = false;
+  $('qrCourseName').textContent = `${s.course_code} - ${s.course_name}`;
+  $('qrSectionLabel').textContent = s.section;
+  $('qrClassTypeLabel').textContent = s.class_type;
+  $('qrDateLabel').textContent = formatDate(s.date);
+  $('qrPresentCount').textContent = s.present_count;
+  $('qrTotalCount').textContent = s.total_students;
+
+  const percentage = s.total_students ? Math.round((s.present_count / s.total_students) * 100) : 0;
+  $('qrProgressBar').style.width = percentage + '%';
+  $('qrProgress').setAttribute('aria-valuenow', String(percentage));
+
+  setQrStatus(s.status);
+
+  if (s.status === 'active' && data.qr_svg) {
+    $('qrCode').innerHTML = data.qr_svg;
+  } else {
+    $('qrCode').innerHTML = '<span class="text-muted small">Session not active</span>';
+  }
+
+  updateQrCountdowns();
+  startQrTimers();
+}
+
+async function loadActiveQrSession() {
+  const res = await api('GET', '/api/lecturer/qr/sessions/active');
+  if (!res.ok || !res.data.session) return;
+  applyQrState(res.data);
+}
+
+async function refreshQrSession() {
+  if (!qrSession || document.hidden) return;
+
+  const res = await api('GET', '/api/lecturer/qr/sessions/' + qrSession.id);
+  if (!res.ok) return;
+
+  // Closed from another tab: refresh the records once.
+  if (res.data.session.status === 'closed' && qrSession.status !== 'closed') {
+    resetQrView();
+    await loadRecords();
+    return;
+  }
+
+  applyQrState(res.data);
+}
+
+function resetQrView() {
+  clearInterval(qrPollTimer);
+  clearInterval(qrTickTimer);
+  qrPollTimer = null;
+  qrTickTimer = null;
+  qrSession = null;
+
+  $('qrSessionView').hidden = true;
+  $('qrEmptyState').hidden = false;
+  $('qrCode').innerHTML = '';
+  setQrStatus('none');
+}
+
+$('qrStartForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  ['qrCourseError', 'qrSectionError', 'qrClassTypeError', 'qrDateError'].forEach((id) => setFieldError(id, ''));
+  showMessage($('qrMessage'), '', '');
+
+  const courseId = Number($('qrCourseSelect').value);
+  const section = $('qrSectionSelect').value;
+  const classType = $('qrClassTypeSelect').value;
+  const date = $('qrDateInput').value;
+
+  let valid = true;
+  if (!courseId) {
+    setFieldError('qrCourseError', myCourses.length ? 'Choose a course.' : 'No courses are assigned to you yet.');
+    valid = false;
+  }
+  if (!section) {
+    setFieldError('qrSectionError', 'Choose a section.');
+    valid = false;
+  }
+  if (!classType) {
+    setFieldError('qrClassTypeError', 'Choose lecture or laboratory.');
+    valid = false;
+  }
+  if (!date) {
+    setFieldError('qrDateError', 'Choose a date.');
+    valid = false;
+  } else if (date > todayISO()) {
+    setFieldError('qrDateError', 'QR attendance cannot be started for a future date.');
+    valid = false;
+  }
+  if (!valid) return;
+
+  $('qrStartBtn').disabled = true;
+  const res = await api('POST', '/api/lecturer/qr/sessions', {
+    course_id: courseId,
+    section,
+    class_type: classType,
+    date
+  });
+  $('qrStartBtn').disabled = false;
+
+  if (!res.ok) {
+    showMessage($('qrMessage'), res.data.message || 'Could not start the QR session.', 'error');
+    return;
+  }
+
+  if (res.data.session.status === 'expired') {
+    showMessage($('qrMessage'), 'This class has an expired QR session. End it to save attendance.', 'error');
+  } else {
+    showMessage($('qrMessage'), 'QR session ready. Project the code for your students.', 'success');
+  }
+  applyQrState(res.data);
+});
+
+$('qrEndBtn').addEventListener('click', async () => {
+  if (!qrSession) return;
+  if (!confirm('End this QR session? Students who have not scanned will be marked Absent.')) return;
+
+  $('qrEndBtn').disabled = true;
+  const res = await api('POST', '/api/lecturer/qr/sessions/' + qrSession.id + '/close');
+  $('qrEndBtn').disabled = false;
+
+  if (!res.ok) {
+    showMessage($('qrSessionMessage'), res.data.message || 'Could not end the session.', 'error');
+    return;
+  }
+
+  resetQrView();
+  showMessage($('qrMessage'), `Session closed: ${res.data.present} present, ${res.data.absent} absent.`, 'success');
+  await loadRecords();
+});
+
+$('qrProjectorBtn').addEventListener('click', () => {
+  if (!qrSession) return;
+  window.open('projector.html?session=' + encodeURIComponent(qrSession.id), '_blank', 'noopener');
 });

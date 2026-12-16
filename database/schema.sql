@@ -128,3 +128,30 @@ CREATE TABLE IF NOT EXISTS attendance (
   CONSTRAINT uq_attendance UNIQUE (student_id, course_id, date, class_type),
   INDEX idx_attendance_session (course_id, section, date, class_type)
 ) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 8. qr_sessions  (QR attendance sessions started by a teacher)
+--    The QR token itself is only stored as a SHA-256 hash.
+--    Scanned attendance is written to the attendance table above.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS qr_sessions (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  lecturer_id      INT NOT NULL,
+  course_id        INT NOT NULL,
+  section          ENUM('Section 1', 'Section 2') NOT NULL,
+  class_type       ENUM('Lecture', 'Laboratory') NOT NULL,
+  date             DATE NOT NULL,
+  token_hash       CHAR(64) NOT NULL,               -- sha256 of the current QR token
+  token_expires_at DATETIME NOT NULL,               -- rotates every 30 seconds
+  status           ENUM('active', 'closed') NOT NULL DEFAULT 'active',
+  started_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at       DATETIME NOT NULL,               -- started_at + 10 minutes
+  closed_at        DATETIME NULL,
+  CONSTRAINT fk_qr_lecturer FOREIGN KEY (lecturer_id)
+    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_qr_course FOREIGN KEY (course_id)
+    REFERENCES courses(id) ON DELETE CASCADE,
+  CONSTRAINT uq_qr_token UNIQUE (token_hash),
+  INDEX idx_qr_active (status, expires_at),
+  INDEX idx_qr_class (course_id, section, date, class_type)
+) ENGINE=InnoDB;

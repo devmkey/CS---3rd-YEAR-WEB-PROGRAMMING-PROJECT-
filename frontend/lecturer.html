@@ -12,261 +12,481 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <nav class="navbar app-navbar">
-    <div class="container-fluid px-3 px-lg-4">
-      <span class="navbar-brand mb-0">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <header class="admin-topbar">
+    <button type="button" class="menu-btn" id="teacherToggleBtn" aria-controls="teacherSidebar" aria-expanded="false" aria-label="Open menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+    <span class="topbar-brand">ARU SAMS</span>
+    <span class="topbar-sub">Teacher</span>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="sidebar" id="teacherSidebar">
+      <button type="button" class="sidebar-close" id="teacherCloseBtn" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 10 12 5 2 10l10 5 10-5z" />
             <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
           </svg>
-        </span>
-        <span class="brand-text">Attendance Management System</span>
-      </span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="text-muted small user-name" id="lecturerName">Teacher</span>
-        <button type="button" id="logoutBtn" class="btn btn-sm btn-outline-secondary">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container py-4">
-    <header class="page-head">
-      <h1 class="page-title h3 mb-1">Teacher Dashboard</h1>
-      <p class="page-subtitle mb-0">Manage your classes: take or edit attendance, keep your timetable and download reports.</p>
-    </header>
-
-    <div class="row g-3">
-      <!-- ==================== Start attendance ==================== -->
-      <div class="col-lg-4">
-        <div class="card h-100">
-          <div class="card-body">
-            <h2 class="h5 mb-3">Start Attendance</h2>
-            <form id="startForm" novalidate>
-              <div class="mb-3">
-                <label for="courseSelect" class="form-label">Course</label>
-                <select id="courseSelect" class="form-select">
-                  <option value="">Loading...</option>
-                </select>
-                <small class="field-error" id="courseError"></small>
-              </div>
-
-              <div class="mb-3">
-                <label for="sectionSelect" class="form-label">Section</label>
-                <select id="sectionSelect" class="form-select">
-                  <option value="">Select section</option>
-                  <option value="Section 1">Section 1</option>
-                  <option value="Section 2">Section 2</option>
-                </select>
-                <small class="field-error" id="sectionError"></small>
-              </div>
-
-              <div class="mb-3">
-                <label for="classTypeSelect" class="form-label">Class Type</label>
-                <select id="classTypeSelect" class="form-select">
-                  <option value="">Select class type</option>
-                  <option value="Lecture">Lecture</option>
-                  <option value="Laboratory">Laboratory</option>
-                </select>
-                <small class="field-error" id="classTypeError"></small>
-              </div>
-
-              <div class="mb-3">
-                <label for="dateInput" class="form-label">Date</label>
-                <input id="dateInput" type="date" class="form-control" />
-                <small class="field-error" id="dateError"></small>
-              </div>
-
-              <button type="submit" class="btn btn-primary">Continue</button>
-            </form>
-          </div>
+        </div>
+        <div class="sidebar-brand-text">
+          <strong>ARU SAMS</strong>
+          <span>Teacher Portal</span>
         </div>
       </div>
 
-      <!-- ==================== Schedule ==================== -->
-      <div class="col-lg-8">
-        <div class="card h-100">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 class="h6 mb-0">My Weekly Schedule</h2>
-            <span class="badge text-bg-primary" id="scheduleCount">0</span>
-          </div>
-          <div class="card-body">
-            <form id="scheduleForm" class="row g-2 align-items-end mb-3" novalidate>
-              <div class="col-md-6">
-                <label for="scheduleCourse" class="form-label">Course</label>
-                <select id="scheduleCourse" class="form-select"></select>
-              </div>
-              <div class="col-md-3">
-                <label for="scheduleSection" class="form-label">Section</label>
-                <select id="scheduleSection" class="form-select">
-                  <option value="">Section</option>
-                  <option value="Section 1">Section 1</option>
-                  <option value="Section 2">Section 2</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label for="scheduleClassType" class="form-label">Type</label>
-                <select id="scheduleClassType" class="form-select">
-                  <option value="">Type</option>
-                  <option value="Lecture">Lecture</option>
-                  <option value="Laboratory">Laboratory</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label for="scheduleDay" class="form-label">Day</label>
-                <select id="scheduleDay" class="form-select">
-                  <option value="">Day</option>
-                  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
-                  <option>Thursday</option><option>Friday</option><option>Saturday</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <label for="scheduleStart" class="form-label">Start</label>
-                <input id="scheduleStart" type="time" class="form-control" />
-              </div>
-              <div class="col-md-2">
-                <label for="scheduleEnd" class="form-label">End</label>
-                <input id="scheduleEnd" type="time" class="form-control" />
-              </div>
-              <div class="col-md-3">
-                <label for="scheduleRoom" class="form-label">Room</label>
-                <input id="scheduleRoom" type="text" class="form-control" maxlength="50" placeholder="e.g. Lab 2" />
-              </div>
-              <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Add</button>
-              </div>
-            </form>
-            <p class="form-message text-start m-0 mb-2" id="scheduleMessage" role="alert"></p>
+      <nav class="side-nav" aria-label="Teacher sections">
+        <button type="button" class="side-link active" data-tab="qr">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="6" height="6" rx="1" />
+            <rect x="15" y="3" width="6" height="6" rx="1" />
+            <rect x="3" y="15" width="6" height="6" rx="1" />
+            <path d="M15 15h2v2h-2zM19 15h2M15 19h2M19 19h2v2h-2z" />
+          </svg>
+          <span>QR Code</span>
+        </button>
 
-            <div class="table-responsive table-scroll">
-              <table class="table table-hover align-middle mb-0">
-                <thead>
-                  <tr><th>#</th><th>Day</th><th>Time</th><th>Course</th><th>Section</th><th>Type</th><th>Room</th><th>Actions</th></tr>
-                </thead>
-                <tbody id="schedulesTable">
-                  <tr><td colspan="8" class="text-center text-muted">Loading...</td></tr>
-                </tbody>
-              </table>
+        <button type="button" class="side-link" data-tab="start">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path d="M8 2v4M16 2v4M3 10h18" />
+            <path d="m9 15 2 2 4-4" />
+          </svg>
+          <span>Start Class</span>
+        </button>
+
+        <button type="button" class="side-link" data-tab="records">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M8 11h8M8 15h8" />
+          </svg>
+          <span>Records</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-user" id="lecturerName">Teacher</span>
+        <button type="button" id="logoutBtn" class="signout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="teacherBackdrop" aria-hidden="true"></div>
+
+    <main class="sidebar-main">
+      <div class="container py-4">
+        <header class="page-head">
+          <h1 class="page-title h3 mb-1">Teacher Dashboard</h1>
+          <p class="page-subtitle mb-0">Take QR attendance, start a class session and review your records.</p>
+        </header>
+
+        <!-- ==================== QR Code ==================== -->
+        <section class="panel" id="panel-qr">
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="h6 mb-0">Start QR Attendance</h2>
+                </div>
+                <div class="card-body">
+                  <p class="text-muted small">Students scan the code shown in class and are marked Present automatically.</p>
+                  <form id="qrStartForm" novalidate>
+                    <div class="mb-3">
+                      <label for="qrCourseSelect" class="form-label">Course</label>
+                      <select id="qrCourseSelect" class="form-select">
+                        <option value="">Loading...</option>
+                      </select>
+                      <small class="field-error" id="qrCourseError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="qrSectionSelect" class="form-label">Section</label>
+                      <select id="qrSectionSelect" class="form-select">
+                        <option value="">Select section</option>
+                        <option value="Section 1">Section 1</option>
+                        <option value="Section 2">Section 2</option>
+                      </select>
+                      <small class="field-error" id="qrSectionError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="qrClassTypeSelect" class="form-label">Class Type</label>
+                      <select id="qrClassTypeSelect" class="form-select">
+                        <option value="">Select class type</option>
+                        <option value="Lecture">Lecture</option>
+                        <option value="Laboratory">Laboratory</option>
+                      </select>
+                      <small class="field-error" id="qrClassTypeError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="qrDateInput" class="form-label">Date</label>
+                      <input id="qrDateInput" type="date" class="form-control" />
+                      <small class="field-error" id="qrDateError"></small>
+                    </div>
+
+                    <button type="submit" id="qrStartBtn" class="btn btn-primary w-100">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="6" height="6" rx="1" />
+                        <rect x="15" y="3" width="6" height="6" rx="1" />
+                        <rect x="3" y="15" width="6" height="6" rx="1" />
+                        <path d="M15 15h2v2h-2zM19 15h2M15 19h2M19 19h2v2h-2z" />
+                      </svg>
+                      Generate QR Session
+                    </button>
+                    <p class="form-message" id="qrMessage" role="alert"></p>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h2 class="h6 mb-0">Live Session</h2>
+                  <span class="badge text-bg-secondary" id="qrStatusBadge">No session</span>
+                </div>
+                <div class="card-body">
+                  <div class="qr-empty" id="qrEmptyState">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="6" height="6" rx="1" />
+                      <rect x="15" y="3" width="6" height="6" rx="1" />
+                      <rect x="3" y="15" width="6" height="6" rx="1" />
+                      <path d="M15 15h2v2h-2zM19 15h2M15 19h2M19 19h2v2h-2z" />
+                    </svg>
+                    <p class="fw-semibold mb-1">No active QR session</p>
+                    <p class="small mb-0">Choose a class on the left and generate a QR code.</p>
+                  </div>
+
+                  <div id="qrSessionView" hidden>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                      <div>
+                        <div class="fw-semibold" id="qrCourseName">-</div>
+                        <div class="text-muted small">
+                          <span id="qrSectionLabel">-</span> &middot;
+                          <span id="qrClassTypeLabel">-</span> &middot;
+                          <span id="qrDateLabel">-</span>
+                        </div>
+                      </div>
+                      <div class="text-end">
+                        <div class="stat-label mb-1">Session ends in</div>
+                        <div class="qr-countdown" id="qrCountdown">10:00</div>
+                      </div>
+                    </div>
+
+                    <div class="qr-layout">
+                      <div class="qr-code-box">
+                        <div id="qrCode" class="qr-code" aria-label="QR attendance code"></div>
+                        <p class="text-muted small mb-0 mt-2">Code refreshes in <strong id="qrTokenCountdown">30</strong>s</p>
+                      </div>
+
+                      <div class="qr-stats">
+                        <div class="qr-stat">
+                          <span class="stat-label">Present</span>
+                          <span class="qr-stat-value text-success" id="qrPresentCount">0</span>
+                        </div>
+                        <div class="qr-stat">
+                          <span class="stat-label">Eligible students</span>
+                          <span class="qr-stat-value" id="qrTotalCount">0</span>
+                        </div>
+                        <div class="progress qr-progress" role="progressbar" aria-label="Attendance received" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qrProgress">
+                          <div class="progress-bar" id="qrProgressBar" style="width: 0%"></div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                          <button type="button" id="qrProjectorBtn" class="btn btn-outline-primary">Open Projector</button>
+                          <button type="button" id="qrEndBtn" class="btn btn-outline-danger">End Session</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="form-message text-start m-0 mt-3" id="qrSessionMessage" role="alert"></p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- ==================== Start Class ==================== -->
+        <section class="panel" id="panel-start" hidden>
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h2 class="h6 mb-0">Start Attendance</h2>
+                </div>
+                <div class="card-body">
+                  <p class="text-muted small">Take attendance manually for a class session.</p>
+                  <form id="startForm" novalidate>
+                    <div class="mb-3">
+                      <label for="courseSelect" class="form-label">Course</label>
+                      <select id="courseSelect" class="form-select">
+                        <option value="">Loading...</option>
+                      </select>
+                      <small class="field-error" id="courseError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="sectionSelect" class="form-label">Section</label>
+                      <select id="sectionSelect" class="form-select">
+                        <option value="">Select section</option>
+                        <option value="Section 1">Section 1</option>
+                        <option value="Section 2">Section 2</option>
+                      </select>
+                      <small class="field-error" id="sectionError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="classTypeSelect" class="form-label">Class Type</label>
+                      <select id="classTypeSelect" class="form-select">
+                        <option value="">Select class type</option>
+                        <option value="Lecture">Lecture</option>
+                        <option value="Laboratory">Laboratory</option>
+                      </select>
+                      <small class="field-error" id="classTypeError"></small>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="dateInput" class="form-label">Date</label>
+                      <input id="dateInput" type="date" class="form-control" />
+                      <small class="field-error" id="dateError"></small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Continue</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h2 class="h6 mb-0">My Weekly Schedule</h2>
+                  <span class="badge text-bg-primary" id="scheduleCount">0</span>
+                </div>
+                <div class="card-body">
+                  <form id="scheduleForm" class="row g-2 align-items-end mb-3" novalidate>
+                    <div class="col-md-6">
+                      <label for="scheduleCourse" class="form-label">Course</label>
+                      <select id="scheduleCourse" class="form-select"></select>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="scheduleSection" class="form-label">Section</label>
+                      <select id="scheduleSection" class="form-select">
+                        <option value="">Section</option>
+                        <option value="Section 1">Section 1</option>
+                        <option value="Section 2">Section 2</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="scheduleClassType" class="form-label">Type</label>
+                      <select id="scheduleClassType" class="form-select">
+                        <option value="">Type</option>
+                        <option value="Lecture">Lecture</option>
+                        <option value="Laboratory">Laboratory</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="scheduleDay" class="form-label">Day</label>
+                      <select id="scheduleDay" class="form-select">
+                        <option value="">Day</option>
+                        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                        <option>Thursday</option><option>Friday</option><option>Saturday</option>
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <label for="scheduleStart" class="form-label">Start</label>
+                      <input id="scheduleStart" type="time" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                      <label for="scheduleEnd" class="form-label">End</label>
+                      <input id="scheduleEnd" type="time" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="scheduleRoom" class="form-label">Room</label>
+                      <input id="scheduleRoom" type="text" class="form-control" maxlength="50" placeholder="e.g. Lab 2" />
+                    </div>
+                    <div class="col-md-2">
+                      <button type="submit" class="btn btn-primary w-100">Add</button>
+                    </div>
+                  </form>
+                  <p class="form-message text-start m-0 mb-2" id="scheduleMessage" role="alert"></p>
+
+                  <div class="table-responsive table-scroll">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr><th>#</th><th>Day</th><th>Time</th><th>Course</th><th>Section</th><th>Type</th><th>Room</th><th>Actions</th></tr>
+                      </thead>
+                      <tbody id="schedulesTable">
+                        <tr><td colspan="8" class="text-center text-muted">Loading...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== Records ==================== -->
+        <section class="panel" id="panel-records" hidden>
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0">My Attendance Records</h2>
+              <span class="badge text-bg-primary" id="recordCount">0</span>
+            </div>
+            <div class="card-body">
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-sm-4">
+                  <label for="recordsCourseFilter" class="form-label">Course</label>
+                  <select id="recordsCourseFilter" class="form-select"></select>
+                </div>
+                <div class="col-sm-3">
+                  <label for="recordsSectionFilter" class="form-label">Section</label>
+                  <select id="recordsSectionFilter" class="form-select">
+                    <option value="">All sections</option>
+                    <option value="Section 1">Section 1</option>
+                    <option value="Section 2">Section 2</option>
+                  </select>
+                </div>
+                <div class="col-sm-3">
+                  <label for="recordsDateFilter" class="form-label">Date</label>
+                  <input id="recordsDateFilter" type="date" class="form-control" />
+                </div>
+                <div class="col-sm-2">
+                  <button type="button" id="recordsClearFilters" class="btn btn-outline-secondary w-100">Clear</button>
+                </div>
+              </div>
+
+              <p class="form-message text-start m-0 mb-2" id="recordsMessage" role="alert"></p>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Date</th><th>Course</th><th>Section</th>
+                      <th>Class Type</th><th>Present</th><th>Absent</th><th>Total</th><th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recordsTable">
+                    <tr><td colspan="9" class="text-center text-muted">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <hr class="my-4" />
+
+              <h3 class="h6 mb-3">Download Full Attendance Sheet</h3>
+              <form id="sheetForm" class="row g-2 align-items-end" novalidate>
+                <div class="col-md-5">
+                  <label for="sheetCourse" class="form-label">Course</label>
+                  <select id="sheetCourse" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="sheetSection" class="form-label">Section</label>
+                  <select id="sheetSection" class="form-select">
+                    <option value="">Select section</option>
+                    <option value="Section 1">Section 1</option>
+                    <option value="Section 2">Section 2</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <button type="submit" class="btn btn-success w-100">Excel Export</button>
+                </div>
+              </form>
+              <p class="form-message text-start" id="sheetMessage" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Customized Attendance Report</h2>
+            </div>
+            <div class="card-body">
+              <form id="reportForm" class="row g-2 align-items-end" novalidate>
+                <div class="col-md-4">
+                  <label for="reportCourse" class="form-label">Course</label>
+                  <select id="reportCourse" class="form-select"><option value="">All my courses</option></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="reportSection" class="form-label">Section</label>
+                  <select id="reportSection" class="form-select">
+                    <option value="">All sections</option>
+                    <option value="Section 1">Section 1</option>
+                    <option value="Section 2">Section 2</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label for="reportClassType" class="form-label">Class type</label>
+                  <select id="reportClassType" class="form-select">
+                    <option value="">All</option>
+                    <option value="Lecture">Lecture</option>
+                    <option value="Laboratory">Laboratory</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label for="reportStatus" class="form-label">Status</label>
+                  <select id="reportStatus" class="form-select">
+                    <option value="">All</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label for="reportFrom" class="form-label">From</label>
+                  <input id="reportFrom" type="date" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                  <label for="reportTo" class="form-label">To</label>
+                  <input id="reportTo" type="date" class="form-control" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                  <button type="submit" class="btn btn-primary flex-fill">Generate</button>
+                  <button type="button" id="reportExportBtn" class="btn btn-outline-success flex-fill">Excel</button>
+                </div>
+              </form>
+
+              <p class="form-message text-start" id="reportMessage" role="alert"></p>
+              <div class="d-flex flex-wrap gap-2 my-3" id="reportTotals"></div>
+
+              <div class="table-responsive table-scroll">
+                <table class="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Student ID</th><th>Name</th><th>Section</th><th>Department</th>
+                      <th>Course</th><th>Present</th><th>Absent</th><th>Total</th><th>%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportTable">
+                    <tr><td colspan="10" class="text-center text-muted">Choose filters and click Generate.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </div>
-    </div>
-
-    <!-- ==================== My records ==================== -->
-    <div class="card mt-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="h6 mb-0">My Attendance Records</h2>
-        <span class="badge text-bg-primary" id="recordCount">0</span>
-      </div>
-      <div class="card-body">
-        <p class="form-message text-start m-0 mb-2" id="recordsMessage" role="alert"></p>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>#</th><th>Date</th><th>Course</th><th>Section</th>
-                <th>Class Type</th><th>Present</th><th>Absent</th><th>Total</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="recordsTable">
-              <tr><td colspan="9" class="text-center text-muted">Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <hr class="my-4" />
-
-        <h3 class="h6 mb-3">Download Full Attendance Sheet</h3>
-        <form id="sheetForm" class="row g-2 align-items-end" novalidate>
-          <div class="col-md-5">
-            <label for="sheetCourse" class="form-label">Course</label>
-            <select id="sheetCourse" class="form-select"></select>
-          </div>
-          <div class="col-md-4">
-            <label for="sheetSection" class="form-label">Section</label>
-            <select id="sheetSection" class="form-select">
-              <option value="">Select section</option>
-              <option value="Section 1">Section 1</option>
-              <option value="Section 2">Section 2</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <button type="submit" class="btn btn-success w-100">Excel Export</button>
-          </div>
-        </form>
-        <p class="form-message text-start" id="sheetMessage" role="alert"></p>
-      </div>
-    </div>
-
-    <!-- ==================== Reports ==================== -->
-    <div class="card mt-4">
-      <div class="card-header">
-        <h2 class="h6 mb-0">Customized Attendance Report</h2>
-      </div>
-      <div class="card-body">
-        <form id="reportForm" class="row g-2 align-items-end" novalidate>
-          <div class="col-md-4">
-            <label for="reportCourse" class="form-label">Course</label>
-            <select id="reportCourse" class="form-select"><option value="">All my courses</option></select>
-          </div>
-          <div class="col-md-4">
-            <label for="reportSection" class="form-label">Section</label>
-            <select id="reportSection" class="form-select">
-              <option value="">All sections</option>
-              <option value="Section 1">Section 1</option>
-              <option value="Section 2">Section 2</option>
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label for="reportClassType" class="form-label">Class type</label>
-            <select id="reportClassType" class="form-select">
-              <option value="">All</option>
-              <option value="Lecture">Lecture</option>
-              <option value="Laboratory">Laboratory</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="reportStatus" class="form-label">Status</label>
-            <select id="reportStatus" class="form-select">
-              <option value="">All</option>
-              <option value="Present">Present</option>
-              <option value="Absent">Absent</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="reportFrom" class="form-label">From</label>
-            <input id="reportFrom" type="date" class="form-control" />
-          </div>
-          <div class="col-md-3">
-            <label for="reportTo" class="form-label">To</label>
-            <input id="reportTo" type="date" class="form-control" />
-          </div>
-          <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-fill">Generate</button>
-            <button type="button" id="reportExportBtn" class="btn btn-outline-success flex-fill">Excel</button>
-          </div>
-        </form>
-
-        <p class="form-message text-start" id="reportMessage" role="alert"></p>
-        <div class="d-flex flex-wrap gap-2 my-3" id="reportTotals"></div>
-
-        <div class="table-responsive table-scroll">
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>#</th><th>Student ID</th><th>Name</th><th>Section</th><th>Department</th>
-                <th>Course</th><th>Present</th><th>Absent</th><th>Total</th><th>%</th>
-              </tr>
-            </thead>
-            <tbody id="reportTable">
-              <tr><td colspan="10" class="text-center text-muted">Choose filters and click Generate.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script src="js/lecturer.js"></script>
 </body>
