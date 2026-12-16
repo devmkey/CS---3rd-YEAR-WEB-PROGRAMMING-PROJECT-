@@ -74,6 +74,11 @@ The hierarchy is **Admin > Teacher > Student**, enforced on the server.
      mysql -u root attendance_db < database/migrate_v3.sql
      ```
      It only adds the `qr_sessions` table.
+   - Assigning teachers to departments? Run the v4 migration once:
+     ```bash
+     mysql -u root attendance_db < database/migrate_v4.sql
+     ```
+     It adds a nullable `department` column to `users`.
 3. **Configure `.env`** (database user, password, port, session secret).
 4. **Install dependencies and start:**
    ```bash
@@ -165,7 +170,8 @@ webproject/
 ├── database/
 │   ├── schema.sql          full schema for a fresh database
 │   ├── migrate_v2.sql      upgrade for an existing database
-│   └── migrate_v3.sql      adds QR attendance sessions
+│   ├── migrate_v3.sql      adds QR attendance sessions
+│   └── migrate_v4.sql      assigns teachers to departments
 ├── package.json
 └── .env
 ```

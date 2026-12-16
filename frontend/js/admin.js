@@ -109,7 +109,7 @@ function populateSelects() {
   fillSelect($('courseDepartment'), 'Select department', departments,
     (d) => d.id, (d) => `${d.code} - ${d.name}`);
   fillSelect($('assignLecturer'), 'Select teacher', lecturers,
-    (l) => l.id, (l) => `${l.full_name} (${l.username})`);
+    (l) => l.id, (l) => `${l.full_name} (${l.username})${l.department ? ' - ' + l.department : ''}`);
   fillSelect($('assignCourse'), 'Select course', courses,
     (c) => c.id, (c) => `${c.course_code} - ${c.course_name}`);
   fillSelect($('sheetCourse'), 'Select course', courses,
