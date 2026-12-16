@@ -580,6 +580,11 @@ body {
 
 /* ---------- Shared form helpers ---------- */
 
+.required-mark {
+  color: var(--aru-danger);
+  font-weight: 600;
+}
+
 .field-error {
   display: block;
   min-height: 16px;

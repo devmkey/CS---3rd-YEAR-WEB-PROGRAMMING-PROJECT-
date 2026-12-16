@@ -122,6 +122,9 @@ function populateSelects() {
     (d) => d.code, (d) => `${d.code} - ${d.name}`);
   fillSelect($('reportStudent'), 'All students', students,
     (s) => s.id, (s) => `${s.student_id} - ${s.full_name}`);
+
+  // The Add Student form needs at least one department to be usable.
+  $('studentDepartmentHint').hidden = departments.length > 0;
 }
 
 // ============================================================
