@@ -562,7 +562,7 @@ $('coursesTable').addEventListener('click', (event) => {
 async function loadLecturers() {
   const res = await api('GET', '/api/admin/lecturers');
   if (!res.ok) {
-    $('lecturersTable').innerHTML = '<tr><td colspan="5" class="text-center text-muted">Could not load teachers.</td></tr>';
+    $('lecturersTable').innerHTML = '<tr><td colspan="6" class="text-center text-muted">Could not load teachers.</td></tr>';
     return;
   }
 
@@ -570,7 +570,7 @@ async function loadLecturers() {
   $('lecturerCount').textContent = lecturers.length;
 
   if (lecturers.length === 0) {
-    $('lecturersTable').innerHTML = '<tr><td colspan="5" class="text-center text-muted">No teachers yet. Add one on the left.</td></tr>';
+    $('lecturersTable').innerHTML = '<tr><td colspan="6" class="text-center text-muted">No teachers yet. Add one on the left.</td></tr>';
     return;
   }
 
@@ -579,7 +579,10 @@ async function loadLecturers() {
       <td>${i + 1}</td>
       <td>${escapeHtml(l.full_name)}</td>
       <td>${escapeHtml(l.username)}</td>
-      <td>${l.courses ? escapeHtml(l.courses) : '<span class="muted">None</span>'}</td>
+      <td>${l.department
+        ? `<span class="badge text-bg-secondary">${escapeHtml(l.department)}</span> ${escapeHtml(l.department_name || '')}`
+        : '<span class="text-muted">Unassigned</span>'}</td>
+      <td>${l.courses ? escapeHtml(l.courses) : '<span class="text-muted">None</span>'}</td>
       <td class="actions">
         <button type="button" class="btn btn-sm btn-outline-primary" data-action="edit" data-id="${l.id}">Edit</button>
         <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${l.id}">Delete</button>
