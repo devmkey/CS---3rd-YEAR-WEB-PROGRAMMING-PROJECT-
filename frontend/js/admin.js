@@ -667,7 +667,7 @@ $('lecturerForm').addEventListener('submit', async (event) => {
   }
   if (!valid) return;
 
-  const body = { username, full_name: fullName };
+  const body = { username, full_name: fullName, department };
   if (password) body.password = password;
 
   const res = isEdit
